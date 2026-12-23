@@ -35,13 +35,13 @@ const KIND_B=[
 ['mesiac','Barber mesiaca','{mesiac}','BARBER','MESIACA',0,0],
 ['oznam','Oznam','OZNAM','','',0,0], // ako šablóna: v tagu OZNAM, pod ním rovno text (bez nadpisu)
 ['vlastny','Vlastný nadpis','','','',0,0],
-['predpo','Pred a Po (dve fotky)','','','',0,0]];
+['predpo','Pred a Po (dve fotky)','PRED / PO','','',0,0]]; // štítky nad fotkami sú v poli štítku, oddelené lomkou; vymazané = bez štítkov
 // hlavný účet (SOMME menežérka), schválené 23. 12.: päť šablón, v pätke len monogram. Predvyplnený tag a nadpis sa dajú prepísať; [7] = príklad textu pod nadpisom (len ako nápoveda)
 const KIND_H=[
 ['kampan','Kampaň / ponuka','PONUKA','DARČEKOVÝ','POUKAZ',0,0,'Napr. Strih alebo strih s bradou.\nPlatí vo všetkých prevádzkach.'],
 ['novinka','Novinka / nová prevádzka','NOVINKA','NOVÁ','PREVÁDZKA',0,0,'Napr. Otvárame 1. 2.\nRezervácie už bežia.'],
 ['nabor','Nábor','PRIDAJ SA K NÁM','HĽADÁME','BARBERA',0,0,'Napr. Bratislava, Trnava alebo Nitra.\nNapíš nám do správy.'],
-['predpo','Pred a Po (dve fotky)','','','',0,0,''],
+['predpo','Pred a Po (dve fotky)','PRED / PO','','',0,0,''],
 ['reels','Obálka Reels','ZA KULISAMI','DEŇ','BARBERA',0,0,'']];
 const KIND=HL?KIND_H:KIND_B;
 const D=['Ne','Po','Ut','St','Št','Pi','So'],KEY=HL?'mmg-ig-hlavny':'mmg-ig';
@@ -53,6 +53,9 @@ mins=t=>+t.slice(0,2)*60+ +t.slice(3);
 const NB='\u00a0';
 let s={loc:'',bg:'black',blur:false,cta:{},pp:{a:{z:100,x:50,y:30},b:{z:100,x:50,y:30}},fmt:'story',kind:'terminy',src:'shop',own:{z:100,x:50,y:35},alpha:false,tag:'',l1:'',l2:'',txt:'',day:iso(new Date()),slots:{}};
 let ownPhoto=null;const pp={a:null,b:null}; // fotky Pred a Po (len v pamäti)
+let hint=''; // krátka poznámka pod náhľadom po automatickej zmene (napr. trhliny pri príspevku)
+const dynTag=K=>/\{/.test(K[2]); // štítok s údajom (dni, dátum, mesiac) sa dopĺňa sám; ostatné sa predvyplnia a dajú sa vymazať
+const fillTag=K=>{s.tag=dynTag(K)?'':K[2]};
 const GRID=[];for(let m=8*60;m<20*60;m+=30)GRID.push(pad(m/60|0)+':'+pad(m%60));
 const cache={};
 const img=src=>cache[src]??=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
@@ -65,7 +68,9 @@ function load(o){
   const t=iso(new Date());
   for(const k in s.slots)if(k<t||!Array.isArray(s.slots[k])||!s.slots[k].length)delete s.slots[k];
   if(s.day<t)s.day=t;if(!FMT[s.fmt]||(s.fmt==='reels'&&!HL))s.fmt='story';if(!KIND.some(k=>k[0]===s.kind))s.kind=KIND[0][0];
-  if(!LOC.some(l=>l[0]===s.loc))s.loc='';if(!['shop','own','bg'].includes(s.src)||(s.src==='own'&&!ownPhoto))s.src='shop';if(!['black','mono'].includes(s.bg))s.bg='black';if(typeof s.blur!=='boolean')s.blur=false;
+  if(!LOC.some(l=>l[0]===s.loc))s.loc='';if(!['shop','own','bg'].includes(s.src)||(s.src==='own'&&!ownPhoto))s.src='shop';if(!['black','mono','sive','cervene'].includes(s.bg))s.bg='black';if(typeof s.blur!=='boolean')s.blur=false;
+  // Miro 23. 12. 16:14: vymazaný text sa na grafike nenahrádza. Predvyplnený štítok je odteraz v poli (nie len ako náhrada), staršie uložené stavy ho dostanú raz pri prechode (v2).
+  if(!(o&&o.v===2)){if(!s.tag.trim()){const K=kind();if(!dynTag(K))s.tag=K[2]}s.v=2;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}}s.v=2; // verzia sa musí uložiť pri každej zmene, inak by sa vymazaný štítok po obnovení vrátil
   const lim=(o)=>{o.z=Math.min(250,Math.max(100,o.z));o.x=Math.min(100,Math.max(0,o.x));o.y=Math.min(100,Math.max(0,o.y))};lim(s.own);lim(s.pp.a);lim(s.pp.b);
 }
 function changed(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}ui();draw()}
@@ -81,21 +86,24 @@ const slackUi=(ix,iy,ph,o,w,h)=>{const sc=ph?Math.max(w/ph.width,h/ph.height)*o.
   lab(ix,'Posun doľava / doprava',sx,'šírku');lab(iy,'Posun hore / dole',sy,'výšku')};
 const applyKind=()=>{const K=kind();s.tag=K[2];s.l1=K[3];s.l2=K[4];s.txt=''}; // hlavný účet: šablóna predvyplní tag a nadpis
 function ui(){
-  const K=kind();
+  const K=kind();hint='';
   const PP=K[0]==='predpo';
   if(HL){if(K[0]==='reels')s.fmt='reels';else if(s.fmt==='reels')s.fmt='story'} // obálka Reels má pevný formát
   hid('fmtbox',HL&&K[0]==='reels');
   // políčko je nad tlačidlami Story / Príspevok (Miro 23. 12. 16:04); pri príspevku sa neskrýva, len stlmí a vypne, aby tlačidlá pod prstom neposkočili
   $('ctabox').classList.toggle('off',s.fmt!=='story');$('cta').disabled=s.fmt!=='story';$('cta').checked=wantCta(K);
   const F=FMT[s.fmt];
-  $('fotobox').hidden=PP;$('ppbox').hidden=!PP;$('tag').hidden=PP;for(const k of['a','b']){$('pz'+k).value=s.pp[k].z;$('px'+k).value=s.pp[k].x;$('py'+k).value=s.pp[k].y;slackUi('px'+k,'py'+k,pp[k],s.pp[k],F.w/2,F.h)}
+  $('fotobox').hidden=PP;$('ppbox').hidden=!PP;$('tag').hidden=false;for(const k of['a','b']){$('pz'+k).value=s.pp[k].z;$('px'+k).value=s.pp[k].x;$('py'+k).value=s.pp[k].y;slackUi('px'+k,'py'+k,pp[k],s.pp[k],F.w/2,F.h)}
   $('loc').value=s.loc;$('kind').value=s.kind;hid('locbox',HL&&s.src!=='shop'); // hlavný účet: prevádzka je len zdroj fotky
   for(const b of $('src').children)b.setAttribute('aria-pressed',b.dataset.s===s.src);
+  // trhliny (Miro 23. 12. 16:13): len v story, aby nešli do feedu ani do obálky Reels; pri inom formáte sa vráti čierna a človek sa to dozvie
+  const TX=s.fmt==='story';if(!TX&&(s.bg==='sive'||s.bg==='cervene')){s.bg='black';hint='Trhliny sú len pre story, aby nešli do feedu. Tu je pozadie čierne.';try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
+  for(const b of $('bgbox').children)if(b.dataset.b==='sive'||b.dataset.b==='cervene')b.hidden=!TX;
   $('bgbox').hidden=s.src!=='bg';$('blurbox').hidden=s.src==='bg'||K[0]==='predpo';$('blur').checked=s.blur;for(const b of $('bgbox').children)b.setAttribute('aria-pressed',b.dataset.b===s.bg);
   $('ownbox').hidden=s.src!=='own';for(const q of['z','x','y'])$('o'+q).value=s.own[q];slackUi('ox','oy',ownPhoto,s.own,F.w,F.h);
   // obálka Reels bez pozadia (hlavný účet, Miro 23. 12.): priehľadné PNG na video, fotka sa nevyberá
   const RE=HL&&K[0]==='reels',AL=RE&&s.alpha;hid('alphabox',!RE);if($('alpha'))$('alpha').checked=AL;hid('src',AL);if(AL)for(const i of['locbox','bgbox','blurbox','ownbox'])hid(i,true);
-  $('custom').hidden=HL?PP:s.kind!=='vlastny';if($('l1').value!==s.l1)$('l1').value=s.l1;if($('tag').value!==s.tag)$('tag').value=s.tag;$('tag').placeholder=defTag(K)||'Červený štítok (dátum, mesto)';if($('l2').value!==s.l2)$('l2').value=s.l2;
+  $('custom').hidden=HL?PP:s.kind!=='vlastny';if($('l1').value!==s.l1)$('l1').value=s.l1;if($('tag').value!==s.tag)$('tag').value=s.tag;$('tag').placeholder=PP?'Štítky nad fotkami, napr. PRED / PO':(dynTag(K)?defTag(K):'')||'Červený štítok (dátum, mesto)';if($('l2').value!==s.l2)$('l2').value=s.l2;
   hid('slotsbox',!K[5]);hid('textbox',!!K[5]||PP);if($('txt').value!==s.txt)$('txt').value=s.txt;if(HL)$('txt').placeholder=K[7]||'Text pod nadpisom (nepovinné, max 3 riadky)';
   for(const b of $('fmt').children)b.setAttribute('aria-pressed',b.dataset.f===s.fmt);
   if(HL)return;
@@ -152,13 +160,14 @@ function drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm){
   x.fillStyle=STYLE.ink;x.fillRect(hw-2,0,4,lineEnd-420);x.fillStyle=lg;x.fillRect(hw-2,lineEnd-420,4,420);
   // tagy PRED / PO na stred polovíc
   x.font=font(600,ts);x.textAlign='left';x.textBaseline='alphabetic';
-  [['PRED',0],['PO',hw]].forEach(([tx,x0])=>{const tw=x.measureText(tx).width+2*tcap*.9,px=x0+hw/2-tw/2;
+  const pt=s.tag.split('/').map(t=>t.trim().toUpperCase()); // štítky z poľa (PRED / PO), prázdne = bez štítkov
+  [[pt[0]||'',0],[pt[1]||'',hw]].forEach(([tx,x0])=>{if(!tx)return;const tw=x.measureText(tx).width+2*tcap*.9,px=x0+hw/2-tw/2;
     x.fillStyle=STYLE.red;x.fillRect(px,F.top,tw,tagH);x.fillStyle=STYLE.ink;x.font=font(600,ts);x.fillText(tx,px+tcap*.9,F.top+tcap*1.5)});
   if(CTA){const y=bottom-logoH-72-ctaH;x.save();x.globalAlpha=.5;x.strokeStyle=STYLE.ink;x.lineWidth=3;x.setLineDash([16,12]);x.beginPath();x.roundRect(cxm-ctaW/2+1.5,y+1.5,ctaW-3,ctaH-3,32);x.stroke();x.fillStyle=STYLE.ink;capText(x,CTA,cxm,y+ctaH/2,600,34,'center');x.restore()}
   // logo dole na stred v oboch formátoch
   if(logo)x.drawImage(logo,cxm-LW/2,bottom-logoH,LW,logoH);else if(mono){const mh=104,mw=mh*mono.width/mono.height;x.drawImage(mono,cxm-mw/2,bottom-mh,mw,mh)}
   const v=$('c');v.dataset.blur='';v.dataset.alpha='';v.width=F.w;v.height=H;v.getContext('2d').drawImage(c,0,0);
-  const need=!pp.a||!pp.b;$('msg').textContent='';
+  const need=!pp.a||!pp.b;$('msg').textContent=hint;
   const needLoc=!L&&!HL; // hlavný účet: logo je monogram, prevádzka netreba
   $('go').textContent=needLoc?'Vyber prevádzku':need?'Nahraj obe fotky':'Vytvoriť obrázok';$('go').disabled=needLoc||need;
   return{c,L,K};
@@ -172,6 +181,7 @@ async function draw(){
   await Promise.all([...[200,400,600].map(w=>document.fonts.load(font(w,40),'Ľž0')),...[300,800].map(w=>document.fonts.load(w+' 40px MMGX','ĽŽÝÁÍ'))]);
   const own=s.src==='own'&&ownPhoto,noPhoto=s.src==='bg',BG=noPhoto?s.bg:'',BLUR=!noPhoto&&s.blur,ALPHA=HL&&K[0]==='reels'&&s.alpha; // BLUR = barber chce rozmazanú fotku; ALPHA = obálka Reels bez pozadia (priehľadné PNG na video)
   const ph=ALPHA?null:own?ownPhoto:(L&&await img(ROOT+'media/'+L[4]+'.webp').catch(()=>null)),mono=await img(ROOT+'media/mono.webp').catch(()=>null);
+  const tex=noPhoto&&s.fmt==='story'&&(BG==='sive'||BG==='cervene')?await img(ROOT+'media/pozadie_trhliny-'+BG+'.webp').catch(()=>null):null; // trhliny len v story
   // dole vpravo logo vybranej prevádzky (biele PNG zo sady), bez prevádzky monogram
   // hlavný účet (Miro 23. 12.): v pätke len monogram, bez ohľadu na prevádzku
   const logo=HL?await img(ROOT+'assets/loga/MMG_monogram_biele.png').catch(()=>null):L&&await img(ROOT+'assets/loga/MMG_'+L[4].split('_')[0]+'_logo_biele.png').catch(()=>null);
@@ -186,11 +196,10 @@ async function draw(){
   if(!ALPHA){x.fillStyle=STYLE.bg;x.fillRect(0,0,F.w,F.h)}
   if(K[0]==='predpo')return drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm);
   // Mirov layout (23. 12.): všetko na ľavej osi. Červený tag s údajom, pod ním veľký nadpis Zalando Sans Expanded verzálky (1. riadok 800, 2. riadok 300), tabuľka časov, dole logo prevádzky. Bez hlavičky, mesta a mena.
-  const tagT=(s.tag.trim()||defTag(K)).toUpperCase();
+  const tagT=(s.tag.trim()||(dynTag(K)?defTag(K):'')).toUpperCase(); // prázdny štítok = bez štítku (len štítok s údajom sa dopĺňa sám)
   const ownHead=K[0]==='vlastny'||HL; // hlavný účet: nadpis každej šablóny sa dá prepísať
   let l1=ownHead?s.l1.trim().toUpperCase():K[3],l2=ownHead?s.l2.trim().toUpperCase():K[4];
   if(K[5]&&K[0]!=='dnes'&&count===1){l1='VOĽNÝ';l2='TERMÍN'}
-  if(!l1&&!l2&&K[0]!=='oznam')l1='NADPIS';
   const xf=(w,px)=>w+' '+px+'px MMGX',avail=F.w-2*F.x,right=F.w-F.x;
   // nadpis: keď sa riadok nezmestí na šírku, zmenší sa
   let hs=K[5]?F.head:F.big;x.font=xf(800,hs);let w1=l1?x.measureText(l1).width:0;x.font=xf(300,hs);let w2=l2?x.measureText(l2).width:0;
@@ -202,7 +211,7 @@ async function draw(){
   const headH=one?hs:(l1?hs:0)+(l2?hs:0),g1=rows.length||K[5]?40:0,g2=CTA?72:52;
   // bez nadpisu (oznam) je text hlavný obsah, preto väčší
   const tp=l1||l2?40:52,tlh=tp*1.35,tgap=l1||l2?hs*.45:0;
-  x.font=font(400,tp);const txtLines=K[5]?[]:wrap(x,s.txt.trim()||(K[0]==='oznam'?'Sem napíš, čo oznamuješ.':''),avail);
+  x.font=font(400,tp);const txtLines=K[5]?[]:wrap(x,s.txt.trim(),avail); // bez náhradného textu: prázdne pole = nič na grafike
   const txtH=txtLines.length?txtLines.length*tlh+tgap:0;
   const fixed=tagH+gTag+headH+txtH+g1+gCta+ctaH+g2+logoH;
   const bottom=F.h-F.bot,room=bottom-F.top-fixed;
@@ -223,7 +232,8 @@ async function draw(){
     fade(topY-F.h*.2,topY+F.h*.11,.9);
   }else if(noPhoto){
     // bez fotky (Miro 23. 12.): čierna, alebo monogram tón v tóne (v story na stred, v poste veľký vpravo hore)
-    if(BG==='mono'&&mono){x.save();x.globalAlpha=.06;if(CEN){const mh=F.h*.6,mw=mh*mono.width/mono.height;x.drawImage(mono,cxm-mw/2,F.h*.1,mw,mh)}else{const mh=F.h*1.05,mw=mh*mono.width/mono.height;x.drawImage(mono,F.w-mw*.78,-mh*.08,mw,mh)}x.restore()}
+    if(tex){x.imageSmoothingQuality='high';x.drawImage(tex,0,0,F.w,F.h);fade(topY-F.h*.2,topY+F.h*.11,.55)} // text podložený prechodom, aby ho trhliny nerušili a červený štítok nesplynul
+    else if(BG==='mono'&&mono){x.save();x.globalAlpha=.06;if(CEN){const mh=F.h*.6,mw=mh*mono.width/mono.height;x.drawImage(mono,cxm-mw/2,F.h*.1,mw,mh)}else{const mh=F.h*1.05,mw=mh*mono.width/mono.height;x.drawImage(mono,F.w-mw*.78,-mh*.08,mw,mh)}x.restore()}
   }else if(ph&&BLUR){blurBg(ph,.72)}
   else if(ph&&own){
     // vlastná fotka: na celú plochu, priblíženie a posun oboma smermi podľa posuvníkov (ako Pred a Po)
@@ -274,10 +284,10 @@ async function draw(){
   if(logo)x.drawImage(logo,lgx,bottom-logoH,LW,logoH);
   else if(mono){const mh=104,mw=mh*mono.width/mono.height;x.drawImage(mono,CEN?cxm-mw/2:F.x,bottom-mh,mw,mh)}
   const v=$('c');v.dataset.blur=blurred?'1':'';v.dataset.alpha=ALPHA?'1':'';v.width=F.w;v.height=F.h;v.getContext('2d').drawImage(c,0,0);
-  const needSlots=K[5]&&!count,needText=((K[0]==='vlastny'||HL)&&!s.l1.trim()&&!s.l2.trim())||(K[0]==='oznam'&&!s.txt.trim()),needLoc=!L&&(!HL||(s.src==='shop'&&!ALPHA));
-  $('msg').textContent=over?'Všetky časy sa nezmestia, na obrázku chýbajú posledné. Uber dni alebo časy.':blurred?'Pri toľkom texte sa barber a klient nezmestia nad nadpis, fotka je preto rozmazaná. Pomôže menej dní alebo formát story.':ALPHA?'Šachovnica je priehľadná plocha, tam bude vidieť video. Súbor ulož ako PNG, nie JPG.':'';
-  $('go').textContent=needLoc?'Vyber prevádzku':needSlots?'Pridaj aspoň jeden čas':needText?(K[0]==='oznam'?'Napíš text oznamu':'Napíš nadpis'):over?'Uber dni alebo časy':'Vytvoriť obrázok';
-  $('go').disabled=needLoc||needSlots||needText||over;
+  const needSlots=K[5]&&!count,needLoc=!L&&(!HL||(s.src==='shop'&&!ALPHA)); // prázdne texty nebránia uloženiu (ostane pozadie a logo)
+  $('msg').textContent=over?'Všetky časy sa nezmestia, na obrázku chýbajú posledné. Uber dni alebo časy.':blurred?'Pri toľkom texte sa barber a klient nezmestia nad nadpis, fotka je preto rozmazaná. Pomôže menej dní alebo formát story.':ALPHA?'Šachovnica je priehľadná plocha, tam bude vidieť video. Súbor ulož ako PNG, nie JPG.':hint;
+  $('go').textContent=needLoc?'Vyber prevádzku':needSlots?'Pridaj aspoň jeden čas':over?'Uber dni alebo časy':'Vytvoriť obrázok';
+  $('go').disabled=needLoc||needSlots||over;
   return{c,L,K,alpha:ALPHA};
 }
 
@@ -372,7 +382,7 @@ addEventListener('hashchange',route);
 $('loc').append(new Option('Vyber prevádzku',''),...LOC.map(l=>new Option(l[1],l[0])));
 $('kind').append(...KIND.map(k=>new Option(k[1],k[0])));
 $('loc').onchange=e=>{s.loc=e.target.value;changed()};
-$('kind').onchange=e=>{s.kind=e.target.value;s.tag='';if(HL)applyKind();changed()};
+$('kind').onchange=e=>{s.kind=e.target.value;if(HL)applyKind();else fillTag(kind());changed()};
 $('tag').oninput=e=>{s.tag=e.target.value;changed()};$('l1').oninput=e=>{s.l1=e.target.value;changed()};$('l2').oninput=e=>{s.l2=e.target.value;changed()};
 $('txt').oninput=e=>{s.txt=e.target.value;changed()};
 for(const q of['z','x','y'])$('o'+q).oninput=e=>{s.own[q]=+e.target.value;changed()};

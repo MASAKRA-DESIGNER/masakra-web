@@ -11,7 +11,7 @@
 <link rel="icon" href="../media/icon-192.png">
 <link rel="apple-touch-icon" href="../media/apple-touch-icon.png">
 <link rel="stylesheet" href="../app.css"></head><body>
-<nav><a href="#prispevok" id="n-prispevok">Príspevok</a><a href="#pozadie" id="n-pozadie">Pozadie story</a><a href="#stiahnut" id="n-stiahnut">Na stiahnutie</a><a href="#navod" id="n-navod">Návod</a></nav>
+<nav class="n5"><a href="#prispevok" id="n-prispevok">Príspevok</a><a href="#pozadie" id="n-pozadie">Pozadie</a><a href="#stiahnut" id="n-stiahnut">Stiahnuť</a><a href="#manual" id="n-manual">Manuál</a><a href="#navod" id="n-navod">Návod</a></nav>
 
 <main id="prispevok">
 <h1>Hlavný účet MMG Barbers</h1>
@@ -20,7 +20,7 @@
 <div><label class="h" for="kind">Šablóna</label><select id="kind"></select></div>
 <div id="fotobox"><h2>Fotka</h2><label class="chk" id="alphabox" hidden style="margin:0 0 10px"><input type="checkbox" id="alpha"> Bez pozadia (PNG na video): priehľadná obálka bez fotky, v strihovej appke ju položíš ako vrstvu nad video</label><div class="three" id="src"><button type="button" data-s="shop">Z prevádzky</button><button type="button" data-s="own">Vlastná</button><button type="button" data-s="bg">Bez fotky</button></div>
 <div id="locbox" style="margin-top:6px"><select id="loc" aria-label="Prevádzka, z ktorej je fotka"></select></div>
-<div id="bgbox" hidden class="two" style="margin-top:6px"><button type="button" data-b="black">Čierna</button><button type="button" data-b="mono">Monogram</button></div>
+<div id="bgbox" hidden class="two" style="margin-top:6px"><button type="button" data-b="black">Čierna</button><button type="button" data-b="mono">Monogram</button><button type="button" data-b="sive">Sivé trhliny</button><button type="button" data-b="cervene">Červené trhliny</button></div>
 <label class="chk" id="blurbox"><input type="checkbox" id="blur"> Rozmazať fotku (tmavé rozmazané pozadie, text je čitateľnejší)</label>
 <div id="ownbox" hidden><input id="file" type="file" accept="image/*" aria-label="Vybrať fotku" style="margin-top:8px">
 <label for="oz" class="note" style="display:block;margin-top:8px">Priblíženie</label><input id="oz" type="range" min="100" max="250" value="100"><label for="ox" class="note" style="display:block">Posun doľava / doprava</label><input id="ox" type="range" min="0" max="100" value="50"><label for="oy" class="note" style="display:block">Posun hore / dole</label><input id="oy" type="range" min="0" max="100" value="35"></div></div>
@@ -52,6 +52,49 @@
 <h1>Na stiahnutie</h1>
 <p class="note full" style="margin:0">Ťukni na kartu a ulož si súbor do telefónu. Rámček je priehľadné PNG na celú plochu videa, outro vložíš ako posledný klip. Logo vždy celé, nedeformuj a neprefarbuj.</p>
 <div class="full" id="assets"></div>
+</main>
+
+<main id="manual" hidden>
+<h1>Značka v skratke</h1>
+<div class="full man">
+<p class="lead">Štyri veci, ktoré musia sedieť na každom vizuáli MMG Barbers: farba, písmo, logo a formát. Presné miery sú vo veľkom manuáli.</p>
+<a class="dl" href="manual/MMG_Barbers_manual_light.pdf" download>Stiahnuť manuál (PDF, 2 strany)</a>
+<section><h2><small>01</small>Farby</h2>
+<div class="sw">
+<div><i style="background:#000;border:1px solid #4a4a4a"></i><b>Čierna</b><small>#000000<br>RGB 0, 0, 0</small><small class="use">Podklad a prechod cez fotku</small></div>
+<div><i style="background:#fff"></i><b>Biela</b><small>#FFFFFF<br>RGB 255, 255, 255</small><small class="use">Text a logo</small></div>
+<div><i style="background:#ce202c"></i><b>Červená</b><small>#CE202C<br>RGB 206, 32, 44</small><small class="use">Len tag a rám výzvy</small></div>
+</div>
+<p>Texty a plochy sú čierne a biele, červená je akcent. Vo feede je to len malý tag nad nadpisom, čisté fotky ostávajú bez červenej. Text červenou nepíšeme.</p>
+</section>
+<section><h2><small>02</small>Písmo<span class="sub">Zalando Sans, zadarmo na Google Fonts</span></h2>
+<div class="ty">
+<div><span class="xh"><b>Voľné</b> <em>termíny</em></span><small><b>Nadpis</b><br>Expanded, verzálky, tučný 800 a tenký 300</small></div>
+<div><span><span class="tg">Dnes St 23. 12.</span></span><small><b>Tag</b><br>SemiExpanded 600, verzálky, biele na červenej</small></div>
+<div><span class="tm"><b>St 23. 12.</b><span>09:00</span><span>10:30</span><span>13:00</span></span><small><b>Text a časy</b><br>SemiExpanded 400, deň 600, čas vždy 09:00</small></div>
+<div><span class="cl">Dopraj si strih od MMG Barbers</span><small><b>Claim kampane</b><br>SemiExpanded 200, malé písmená</small></div>
+</div>
+<p>Iné písmo nepoužívame. Písaný text smie byť len ako hotový sticker.</p>
+</section>
+<section><h2><small>03</small>Logo</h2>
+<div class="lg"><div class="clear"><img src="../assets/loga/MMG_Freedom_logo_biele.png" alt="Logo Freedom Barbers"><i class="t">x</i><i class="l">x</i></div><small>Voľné miesto okolo loga: x je polovica výšky monogramu.</small></div>
+<ul class="rules"><li>Biele logo a fotka sú vždy z tej istej prevádzky.</li><li>Hlavný účet MMG Barbers dáva len monogram.</li><li>Šírka na plátne 1080 px: príspevok 270 px, story 290 px. V kampani 400 px a 440 px.</li><li>Pod 240 px šírky stačí monogram.</li><li>Logo nefarbíme, nenakláňame, bez tieňa a rámčeka.</li></ul>
+</section>
+<section><h2><small>04</small>Formáty a ochranné zóny</h2>
+<div class="zones">
+<div><div class="zone"><img src="manual/post.jpg" alt="Príspevok s voľnými termínmi, všetko zarovnané vľavo"><i style="inset:5.93% 7.41%"></i></div><b>Príspevok 4 : 5</b><small>1080 × 1350 px<br>Zóna 80 px zo všetkých strán.<br>Všetko stojí vľavo, logo je dole pod obsahom.</small></div>
+<div><div class="zone"><img src="manual/story.jpg" alt="Story s voľnými termínmi, všetko na stred"><i style="inset:13.02% 7.41%"></i></div><b>Story a Reels 9 : 16</b><small>1080 × 1920 px<br>Zóna 250 px hore a dole, 80 px po stranách. Všetko stojí na stred.</small></div>
+</div>
+<p class="lab">Skladba zdola nahor</p>
+<ol class="order"><li>Logo prevádzky</li><li>Časy alebo krátky text</li><li>Nadpis, tučný a tenký riadok</li><li>Červený tag s údajom</li></ol>
+<div class="leg"><i class="band"></i><small>Svetlý pás je ochranná zóna. Text ani logo do nej nejdú.</small></div>
+<div class="leg"><i class="dash"></i><small>Čiarkovaný rámik v story je miesto na nálepku s odkazom. Barber ho nálepkou celý prekryje, alebo ho vypne.</small></div>
+</section>
+<section><h2><small>05</small>Čo sa smie a čo nie</h2>
+<div class="yn"><div><h3 class="yes">Áno</h3><ul><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M1.5 7.6l3.4 3.4L12.5 3"/></svg><span>Fotka a logo z tej istej prevádzky. Hlavný účet dáva len monogram.</span></li><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M1.5 7.6l3.4 3.4L12.5 3"/></svg><span>Celé hlavy barbera aj klienta nad textom.</span></li><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M1.5 7.6l3.4 3.4L12.5 3"/></svg><span>Jeden červený tag s konkrétnym údajom.</span></li><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M1.5 7.6l3.4 3.4L12.5 3"/></svg><span>Výnimka je Pred a po: tagy PRED a PO.</span></li><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M1.5 7.6l3.4 3.4L12.5 3"/></svg><span>Nadpis má tučný a tenký riadok.</span></li><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M1.5 7.6l3.4 3.4L12.5 3"/></svg><span>Čas na dve miesta a s dvojbodkou: 09:00.</span></li><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M1.5 7.6l3.4 3.4L12.5 3"/></svg><span>Písaný text len ako hotový sticker.</span></li><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M1.5 7.6l3.4 3.4L12.5 3"/></svg><span>Bez fotky: čierne pozadie, čisté alebo s jemným monogramom. V story aj trhliny, vo feede nikdy.</span></li></ul></div><div><h3 class="no">Nie</h3><ul><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg><span>Iné písmo než Zalando Sans.</span></li><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg><span>Červený text, červené pozadie, viac červených prvkov.</span></li><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg><span>Mesto, meno barbera alebo názov prevádzky textom. Podpisom je logo.</span></li><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg><span>Logo inej prevádzky, než z ktorej je fotka.</span></li><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg><span>Oblé rohy, tiene, žiary a iné efekty.</span></li><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg><span>Text cez tvár alebo ruky barbera.</span></li><li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg><span>Len „MMG“ namiesto „MMG Barbers“.</span></li></ul></div></div>
+</section>
+<p class="foot">Verzia 23. 12. 2026. Presné miery sú vo veľkom manuáli.</p>
+</div>
 </main>
 
 <main id="navod" hidden>
