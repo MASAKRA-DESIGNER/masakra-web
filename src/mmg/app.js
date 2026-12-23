@@ -51,18 +51,20 @@ const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const show=t=>t, // vždy HH:MM s dvojbodkou (Miro 23. 12.)
 mins=t=>+t.slice(0,2)*60+ +t.slice(3);
 const NB='\u00a0';
-let s={loc:'',bg:'black',blur:false,cta:{},pp:{a:{z:100,x:50,y:30},b:{z:100,x:50,y:30}},fmt:'story',kind:'terminy',src:'shop',own:{z:100,x:50,y:35},alpha:false,tag:'',l1:'',l2:'',txt:'',day:iso(new Date()),slots:{}};
+let s={loc:'',bg:'black',blur:false,cta:{},pp:{a:{z:100,x:50,y:30},b:{z:100,x:50,y:30}},fmt:'story',kind:'terminy',src:'shop',own:{z:100,x:50,y:35},alpha:false,auto:true,tag:'',l1:'',l2:'',txt:'',day:iso(new Date()),slots:{}};
 let ownPhoto=null;const pp={a:null,b:null}; // fotky Pred a Po (len v pamäti)
 let hint=''; // krátka poznámka pod náhľadom po automatickej zmene (napr. trhliny pri príspevku)
 const dynTag=K=>/\{/.test(K[2]); // štítok s údajom (dni, dátum, mesiac) sa dopĺňa sám; ostatné sa predvyplnia a dajú sa vymazať
-const fillTag=K=>{s.tag=dynTag(K)?'':K[2]};
+const fillTag=K=>{s.tag=dynTag(K)?'':K[2];s.auto=true}; // Miro 16:22: aj štítok s dátumom je v poli; kým sa ho človek nedotkne (s.auto), dopĺňa sa sám, po úprave platí, čo napísal, vymazaný zmizne
+const autoTag=K=>s.auto&&dynTag(K); // štítok sa práve dopĺňa sám
+const tagText=K=>autoTag(K)?defTag(K):s.tag.trim();
 const GRID=[];for(let m=8*60;m<20*60;m+=30)GRID.push(pad(m/60|0)+':'+pad(m%60));
 const cache={};
 const img=src=>cache[src]??=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 const kind=()=>KIND.find(k=>k[0]===s.kind)||KIND[0];
 
 function load(o){
-  if(o&&typeof o==='object'){if(o.pp&&typeof o.pp==='object')for(const k of['a','b'])if(o.pp[k]&&typeof o.pp[k]==='object')for(const q of['z','x','y'])if(typeof o.pp[k][q]==='number')s.pp[k][q]=o.pp[k][q];if(typeof o.blur==='boolean')s.blur=o.blur;if(o.cta&&typeof o.cta==='object')s.cta=Object.fromEntries(Object.entries(o.cta).filter(([k,v])=>typeof v==='boolean'));for(const k of['loc','bg','fmt','day','kind','src','tag','l1','l2','txt'])if(typeof o[k]==='string')s[k]=o[k];
+  if(o&&typeof o==='object'){if(o.pp&&typeof o.pp==='object')for(const k of['a','b'])if(o.pp[k]&&typeof o.pp[k]==='object')for(const q of['z','x','y'])if(typeof o.pp[k][q]==='number')s.pp[k][q]=o.pp[k][q];if(typeof o.blur==='boolean')s.blur=o.blur;s.auto=typeof o.auto==='boolean'?o.auto:null;if(o.cta&&typeof o.cta==='object')s.cta=Object.fromEntries(Object.entries(o.cta).filter(([k,v])=>typeof v==='boolean'));for(const k of['loc','bg','fmt','day','kind','src','tag','l1','l2','txt'])if(typeof o[k]==='string')s[k]=o[k];
     if(typeof o.pos==='number')s.own.y=o.pos; // staršie uložené nastavenie: len posun hore/dole
     if(o.own&&typeof o.own==='object')for(const q of['z','x','y'])if(typeof o.own[q]==='number')s.own[q]=o.own[q];if(typeof o.alpha==='boolean')s.alpha=o.alpha;if(o.slots&&typeof o.slots==='object')s.slots=o.slots}
   const t=iso(new Date());
@@ -70,7 +72,8 @@ function load(o){
   if(s.day<t)s.day=t;if(!FMT[s.fmt]||(s.fmt==='reels'&&!HL))s.fmt='story';if(!KIND.some(k=>k[0]===s.kind))s.kind=KIND[0][0];
   if(!LOC.some(l=>l[0]===s.loc))s.loc='';if(!['shop','own','bg'].includes(s.src)||(s.src==='own'&&!ownPhoto))s.src='shop';if(!['black','mono','sive','cervene'].includes(s.bg))s.bg='black';if(typeof s.blur!=='boolean')s.blur=false;
   // Miro 23. 12. 16:14: vymazaný text sa na grafike nenahrádza. Predvyplnený štítok je odteraz v poli (nie len ako náhrada), staršie uložené stavy ho dostanú raz pri prechode (v2).
-  if(!(o&&o.v===2)){if(!s.tag.trim()){const K=kind();if(!dynTag(K))s.tag=K[2]}s.v=2;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}}s.v=2; // verzia sa musí uložiť pri každej zmene, inak by sa vymazaný štítok po obnovení vrátil
+  if(typeof s.auto!=='boolean')s.auto=!s.tag.trim(); // staršie uložené stavy bez auto: prázdne pole = štítok sa dopĺňal sám, vyplnené = vlastný text
+  if(!(o&&o.v===2)){if(!s.tag.trim()){const K=kind();if(!dynTag(K))s.tag=K[2]}try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}}s.v=2; // verzia stavu vždy, nie len pri migrácii (inak by sa vymazaný štítok po obnovení vrátil)
   const lim=(o)=>{o.z=Math.min(250,Math.max(100,o.z));o.x=Math.min(100,Math.max(0,o.x));o.y=Math.min(100,Math.max(0,o.y))};lim(s.own);lim(s.pp.a);lim(s.pp.b);
 }
 function changed(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}ui();draw()}
@@ -84,7 +87,7 @@ const hid=(id,v)=>{const e=$(id);if(e)e.hidden=v}; // prvok nemusí na stránke 
 const slackUi=(ix,iy,ph,o,w,h)=>{const sc=ph?Math.max(w/ph.width,h/ph.height)*o.z/100:1,sx=!ph||ph.width*sc-w>1,sy=!ph||ph.height*sc-h>1;
   const lab=(id,t,ok,dim)=>{$(id).disabled=!ok;const l=document.querySelector('label[for="'+id+'"]');if(l)l.textContent=ok?t:t+' (fotka vypĺňa celú '+dim+', najprv ju priblíž)'};
   lab(ix,'Posun doľava / doprava',sx,'šírku');lab(iy,'Posun hore / dole',sy,'výšku')};
-const applyKind=()=>{const K=kind();s.tag=K[2];s.l1=K[3];s.l2=K[4];s.txt=''}; // hlavný účet: šablóna predvyplní tag a nadpis
+const applyKind=()=>{const K=kind();s.tag=K[2];s.auto=true;s.l1=K[3];s.l2=K[4];s.txt=''}; // hlavný účet: šablóna predvyplní tag a nadpis
 function ui(){
   const K=kind();hint='';
   const PP=K[0]==='predpo';
@@ -103,7 +106,7 @@ function ui(){
   $('ownbox').hidden=s.src!=='own';for(const q of['z','x','y'])$('o'+q).value=s.own[q];slackUi('ox','oy',ownPhoto,s.own,F.w,F.h);
   // obálka Reels bez pozadia (hlavný účet, Miro 23. 12.): priehľadné PNG na video, fotka sa nevyberá
   const RE=HL&&K[0]==='reels',AL=RE&&s.alpha;hid('alphabox',!RE);if($('alpha'))$('alpha').checked=AL;hid('src',AL);if(AL)for(const i of['locbox','bgbox','blurbox','ownbox'])hid(i,true);
-  $('custom').hidden=HL?PP:s.kind!=='vlastny';if($('l1').value!==s.l1)$('l1').value=s.l1;if($('tag').value!==s.tag)$('tag').value=s.tag;$('tag').placeholder=PP?'Štítky nad fotkami, napr. PRED / PO':(dynTag(K)?defTag(K):'')||'Červený štítok (dátum, mesto)';if($('l2').value!==s.l2)$('l2').value=s.l2;
+  $('custom').hidden=HL?PP:s.kind!=='vlastny';if($('l1').value!==s.l1)$('l1').value=s.l1;const tv=autoTag(K)?defTag(K):s.tag;if($('tag').value!==tv)$('tag').value=tv;$('tag').placeholder=PP?'Štítky nad fotkami, napr. PRED / PO':'Červený štítok (dátum, mesto)';if($('l2').value!==s.l2)$('l2').value=s.l2;
   hid('slotsbox',!K[5]);hid('textbox',!!K[5]||PP);if($('txt').value!==s.txt)$('txt').value=s.txt;if(HL)$('txt').placeholder=K[7]||'Text pod nadpisom (nepovinné, max 3 riadky)';
   for(const b of $('fmt').children)b.setAttribute('aria-pressed',b.dataset.f===s.fmt);
   if(HL)return;
@@ -196,7 +199,7 @@ async function draw(){
   if(!ALPHA){x.fillStyle=STYLE.bg;x.fillRect(0,0,F.w,F.h)}
   if(K[0]==='predpo')return drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm);
   // Mirov layout (23. 12.): všetko na ľavej osi. Červený tag s údajom, pod ním veľký nadpis Zalando Sans Expanded verzálky (1. riadok 800, 2. riadok 300), tabuľka časov, dole logo prevádzky. Bez hlavičky, mesta a mena.
-  const tagT=(s.tag.trim()||(dynTag(K)?defTag(K):'')).toUpperCase(); // prázdny štítok = bez štítku (len štítok s údajom sa dopĺňa sám)
+  const tagT=tagText(K).toUpperCase(); // prázdny štítok = bez štítku; štítok s údajom sa dopĺňa sám, kým ho človek neupraví
   const ownHead=K[0]==='vlastny'||HL; // hlavný účet: nadpis každej šablóny sa dá prepísať
   let l1=ownHead?s.l1.trim().toUpperCase():K[3],l2=ownHead?s.l2.trim().toUpperCase():K[4];
   if(K[5]&&K[0]!=='dnes'&&count===1){l1='VOĽNÝ';l2='TERMÍN'}
@@ -383,7 +386,7 @@ $('loc').append(new Option('Vyber prevádzku',''),...LOC.map(l=>new Option(l[1],
 $('kind').append(...KIND.map(k=>new Option(k[1],k[0])));
 $('loc').onchange=e=>{s.loc=e.target.value;changed()};
 $('kind').onchange=e=>{s.kind=e.target.value;if(HL)applyKind();else fillTag(kind());changed()};
-$('tag').oninput=e=>{s.tag=e.target.value;changed()};$('l1').oninput=e=>{s.l1=e.target.value;changed()};$('l2').oninput=e=>{s.l2=e.target.value;changed()};
+$('tag').oninput=e=>{s.tag=e.target.value;s.auto=false;changed()};$('l1').oninput=e=>{s.l1=e.target.value;changed()};$('l2').oninput=e=>{s.l2=e.target.value;changed()};
 $('txt').oninput=e=>{s.txt=e.target.value;changed()};
 for(const q of['z','x','y'])$('o'+q).oninput=e=>{s.own[q]=+e.target.value;changed()};
 if($('alpha'))$('alpha').onchange=e=>{s.alpha=e.target.checked;changed()};
