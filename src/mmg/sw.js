@@ -1,6 +1,6 @@
 // MMG grafika: offline cache. Stránky, kód (app.js, app.css), zoznam assetov a manifesty idú zo siete (opravy sa prejavia hneď),
 // fotky, písma a logá sa podajú z cache a na pozadí obnovia. Videá (outro) sa do cache nevkladajú. Maže len vlastné cache „mmg-“.
-const C='mmg-v2';
+const C='mmg-v3';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('mmg-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
