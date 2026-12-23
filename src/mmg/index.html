@@ -34,8 +34,8 @@
 <div class="times" id="times" style="margin-top:10px"></div>
 <div class="add"><input id="own" type="time" aria-label="Iný čas"><button type="button" id="addb">Pridať čas</button></div></div>
 <div id="textbox" hidden><label class="h" for="txt">Text pod nadpisom (nepovinné, max 3 riadky)</label><textarea id="txt" rows="3" maxlength="120" placeholder="Napr. 24. až 26. 12. máme zatvorené."></textarea></div>
-<div><h2>Formát</h2><div class="two" id="fmt"><button type="button" data-f="story">Story</button><button type="button" data-f="post">Príspevok</button></div>
-<label class="chk" id="ctabox"><input type="checkbox" id="cta"> Miesto na nálepku s odkazom (čiarkovaný rámik, po nahratí naň polož nálepku Odkaz)</label></div>
+<div><h2>Formát</h2><label class="chk" id="ctabox" style="margin:0 0 10px"><input type="checkbox" id="cta"> Miesto na nálepku s odkazom (čiarkovaný rámik, po nahratí naň polož nálepku Odkaz; len v story)</label>
+<div class="two" id="fmt"><button type="button" data-f="story">Story</button><button type="button" data-f="post">Príspevok</button></div></div>
 </form>
 <section class="pv" aria-label="Náhľad"><canvas id="c" role="img" aria-label="Náhľad obrázka"></canvas><p class="note" id="msg" role="status"></p></section>
 </main>
