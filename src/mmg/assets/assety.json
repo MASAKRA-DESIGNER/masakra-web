@@ -1,19 +1,51 @@
 [
  {
-  "file": "stickery/MMG_sticker_dnes-volne.png",
+  "file": "stickery/MMG_sticker_dnes-volne-terminy.png",
   "category": "stickery",
   "label": "Dnes voľné termíny",
   "variant": "sticker",
-  "w": 1326,
-  "h": 1326
+  "w": 1200,
+  "h": 1200
  },
  {
-  "file": "stickery/MMG_sticker_posledny-termin.png",
+  "file": "stickery/MMG_sticker_zajtra-volne-terminy.png",
   "category": "stickery",
-  "label": "Posledný termín",
+  "label": "Zajtra voľné termíny",
   "variant": "sticker",
-  "w": 1420,
-  "h": 608
+  "w": 1200,
+  "h": 1200
+ },
+ {
+  "file": "stickery/MMG_sticker_uvolnil-sa-termin.png",
+  "category": "stickery",
+  "label": "Uvoľnil sa termín",
+  "variant": "sticker",
+  "w": 1200,
+  "h": 1200
+ },
+ {
+  "file": "stickery/MMG_sticker_posledny-volny-termin.png",
+  "category": "stickery",
+  "label": "Posledný voľný termín",
+  "variant": "sticker",
+  "w": 1200,
+  "h": 1200
+ },
+ {
+  "file": "stickery/MMG_sticker_dnes-zatvorene.png",
+  "category": "stickery",
+  "label": "Dnes máme zatvorené",
+  "variant": "sticker",
+  "w": 1200,
+  "h": 1200
+ },
+ {
+  "file": "stickery/MMG_sticker_zajtra-zatvorene.png",
+  "category": "stickery",
+  "label": "Zajtra máme zatvorené",
+  "variant": "sticker",
+  "w": 1200,
+  "h": 1200
  },
  {
   "file": "stickery/MMG_sticker_novy-barber.png",
