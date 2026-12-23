@@ -391,6 +391,8 @@ copyDir(path.join(SRC, 'assets'), path.join(OUT, 'assets'));
 projects.forEach((p) => {
   copyDir(path.join(SRC, 'projects', p.slug), path.join(OUT, 'work', p.slug), (f) => /\.(webp|jpe?g|png|gif|avif|svg|mp4)$/i.test(f));
 });
+// Client preview (MMG Barbers app): copied as is to /mmg/. Not linked from the site and not in the sitemap.
+if (fs.existsSync(path.join(SRC, 'mmg'))) copyDir(path.join(SRC, 'mmg'), path.join(OUT, 'mmg'));
 const missing = [];
 for (const [lang, prefix] of Object.entries(LANGS)) {
   setLang(lang);
