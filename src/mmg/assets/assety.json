@@ -32,6 +32,22 @@
   "h": 1200
  },
  {
+  "file": "stickery/MMG_sticker_dnes-otvorene.png",
+  "category": "stickery",
+  "label": "Dnes máme otvorené",
+  "variant": "sticker",
+  "w": 1200,
+  "h": 1200
+ },
+ {
+  "file": "stickery/MMG_sticker_zajtra-otvorene.png",
+  "category": "stickery",
+  "label": "Zajtra máme otvorené",
+  "variant": "sticker",
+  "w": 1200,
+  "h": 1200
+ },
+ {
   "file": "stickery/MMG_sticker_dnes-zatvorene.png",
   "category": "stickery",
   "label": "Dnes máme zatvorené",

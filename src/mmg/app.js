@@ -85,7 +85,8 @@ function ui(){
   const PP=K[0]==='predpo';
   if(HL){if(K[0]==='reels')s.fmt='reels';else if(s.fmt==='reels')s.fmt='story'} // obálka Reels má pevný formát
   hid('fmtbox',HL&&K[0]==='reels');
-  $('ctabox').hidden=s.fmt!=='story';$('cta').checked=wantCta(K);
+  // políčko je nad tlačidlami Story / Príspevok (Miro 23. 12. 16:04); pri príspevku sa neskrýva, len stlmí a vypne, aby tlačidlá pod prstom neposkočili
+  $('ctabox').classList.toggle('off',s.fmt!=='story');$('cta').disabled=s.fmt!=='story';$('cta').checked=wantCta(K);
   const F=FMT[s.fmt];
   $('fotobox').hidden=PP;$('ppbox').hidden=!PP;$('tag').hidden=PP;for(const k of['a','b']){$('pz'+k).value=s.pp[k].z;$('px'+k).value=s.pp[k].x;$('py'+k).value=s.pp[k].y;slackUi('px'+k,'py'+k,pp[k],s.pp[k],F.w/2,F.h)}
   $('loc').value=s.loc;$('kind').value=s.kind;hid('locbox',HL&&s.src!=='shop'); // hlavný účet: prevádzka je len zdroj fotky
