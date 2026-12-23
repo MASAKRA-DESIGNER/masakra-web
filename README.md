@@ -31,6 +31,9 @@ Portfólio MASAKRA — statický web, ktorý sa skladá z jednoduchých textový
 
 Text v hranatých zátvorkách `[doplň: …]` sa v náhľade zvýrazní, aby nič nezostalo zabudnuté.
 
+## Ukážka pre MMG Barbers
+Priečinok `src/mmg/` sa pri zostavení skopíruje bez zmeny na adresu `/mmg/`. Web naň nikde neodkazuje a nie je v sitemap. Keď ukážka splní účel, stačí priečinok zmazať.
+
 ## Lokálne
 ```
 npm ci

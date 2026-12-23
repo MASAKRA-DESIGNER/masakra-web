@@ -1,0 +1,222 @@
+[
+ {
+  "file": "stickery/MMG_sticker_dnes-volne.png",
+  "category": "stickery",
+  "label": "Dnes voľné termíny",
+  "variant": "sticker",
+  "w": 1326,
+  "h": 1326
+ },
+ {
+  "file": "stickery/MMG_sticker_posledny-termin.png",
+  "category": "stickery",
+  "label": "Posledný termín",
+  "variant": "sticker",
+  "w": 1420,
+  "h": 608
+ },
+ {
+  "file": "stickery/MMG_sticker_novy-barber.png",
+  "category": "stickery",
+  "label": "Nový barber v tíme",
+  "variant": "sticker",
+  "w": 1002,
+  "h": 1043
+ },
+ {
+  "file": "loga/MMG_Freedom_logo_biele.png",
+  "category": "loga",
+  "label": "Logo Freedom",
+  "variant": "biela",
+  "w": 2000,
+  "h": 814,
+  "brand": "Freedom"
+ },
+ {
+  "file": "loga/MMG_Fresh_logo_biele.png",
+  "category": "loga",
+  "label": "Logo Fresh",
+  "variant": "biela",
+  "w": 2000,
+  "h": 811,
+  "brand": "Fresh"
+ },
+ {
+  "file": "loga/MMG_Gringo_logo_biele.png",
+  "category": "loga",
+  "label": "Logo Gringo",
+  "variant": "biela",
+  "w": 2000,
+  "h": 810,
+  "brand": "Gringo"
+ },
+ {
+  "file": "loga/MMG_Jofres_logo_biele.png",
+  "category": "loga",
+  "label": "Logo Jofre's",
+  "variant": "biela",
+  "w": 2000,
+  "h": 811,
+  "brand": "Jofres"
+ },
+ {
+  "file": "loga/MMG_Johnnys_logo_biele.png",
+  "category": "loga",
+  "label": "Logo Johnny's",
+  "variant": "biela",
+  "w": 2000,
+  "h": 811,
+  "brand": "Johnnys"
+ },
+ {
+  "file": "loga/MMG_Padro_logo_biele.png",
+  "category": "loga",
+  "label": "Logo Padro",
+  "variant": "biela",
+  "w": 2000,
+  "h": 811,
+  "brand": "Padro"
+ },
+ {
+  "file": "loga/MMG_Peschi_logo_biele.png",
+  "category": "loga",
+  "label": "Logo Peschi",
+  "variant": "biela",
+  "w": 2000,
+  "h": 811,
+  "brand": "Peschi"
+ },
+ {
+  "file": "loga/MMG_Ronald_logo_biele.png",
+  "category": "loga",
+  "label": "Logo Ronald",
+  "variant": "biela",
+  "w": 2000,
+  "h": 811,
+  "brand": "Ronald"
+ },
+ {
+  "file": "loga/MMG_Toscano_logo_biele.png",
+  "category": "loga",
+  "label": "Logo Toscano",
+  "variant": "biela",
+  "w": 2000,
+  "h": 811,
+  "brand": "Toscano"
+ },
+ {
+  "file": "loga/MMG_Barbers_logo_biele.png",
+  "category": "loga",
+  "label": "Logo MMG Barbers",
+  "variant": "biela",
+  "w": 1000,
+  "h": 2178,
+  "brand": "Barbers"
+ },
+ {
+  "file": "loga/MMG_monogram_biele.png",
+  "category": "loga",
+  "label": "Monogram",
+  "variant": "biela",
+  "w": 1000,
+  "h": 1398
+ },
+ {
+  "file": "loga/MMG_Freedom_logo_cierne.png",
+  "category": "loga",
+  "label": "Logo Freedom",
+  "variant": "čierna",
+  "w": 2000,
+  "h": 814,
+  "brand": "Freedom"
+ },
+ {
+  "file": "loga/MMG_Fresh_logo_cierne.png",
+  "category": "loga",
+  "label": "Logo Fresh",
+  "variant": "čierna",
+  "w": 2000,
+  "h": 811,
+  "brand": "Fresh"
+ },
+ {
+  "file": "loga/MMG_Gringo_logo_cierne.png",
+  "category": "loga",
+  "label": "Logo Gringo",
+  "variant": "čierna",
+  "w": 2000,
+  "h": 810,
+  "brand": "Gringo"
+ },
+ {
+  "file": "loga/MMG_Jofres_logo_cierne.png",
+  "category": "loga",
+  "label": "Logo Jofre's",
+  "variant": "čierna",
+  "w": 2000,
+  "h": 811,
+  "brand": "Jofres"
+ },
+ {
+  "file": "loga/MMG_Johnnys_logo_cierne.png",
+  "category": "loga",
+  "label": "Logo Johnny's",
+  "variant": "čierna",
+  "w": 2000,
+  "h": 811,
+  "brand": "Johnnys"
+ },
+ {
+  "file": "loga/MMG_Padro_logo_cierne.png",
+  "category": "loga",
+  "label": "Logo Padro",
+  "variant": "čierna",
+  "w": 2000,
+  "h": 811,
+  "brand": "Padro"
+ },
+ {
+  "file": "loga/MMG_Peschi_logo_cierne.png",
+  "category": "loga",
+  "label": "Logo Peschi",
+  "variant": "čierna",
+  "w": 2000,
+  "h": 811,
+  "brand": "Peschi"
+ },
+ {
+  "file": "loga/MMG_Ronald_logo_cierne.png",
+  "category": "loga",
+  "label": "Logo Ronald",
+  "variant": "čierna",
+  "w": 2000,
+  "h": 811,
+  "brand": "Ronald"
+ },
+ {
+  "file": "loga/MMG_Toscano_logo_cierne.png",
+  "category": "loga",
+  "label": "Logo Toscano",
+  "variant": "čierna",
+  "w": 2000,
+  "h": 811,
+  "brand": "Toscano"
+ },
+ {
+  "file": "loga/MMG_Barbers_logo_cierne.png",
+  "category": "loga",
+  "label": "Logo MMG Barbers",
+  "variant": "čierna",
+  "w": 1000,
+  "h": 2178,
+  "brand": "Barbers"
+ },
+ {
+  "file": "loga/MMG_monogram_cierne.png",
+  "category": "loga",
+  "label": "Monogram",
+  "variant": "čierna",
+  "w": 1000,
+  "h": 1398
+ }
+]
