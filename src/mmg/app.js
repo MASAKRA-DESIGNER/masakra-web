@@ -51,7 +51,7 @@ const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const show=t=>t, // vždy HH:MM s dvojbodkou (Miro 23. 12.)
 mins=t=>+t.slice(0,2)*60+ +t.slice(3);
 const NB='\u00a0';
-let s={loc:'',bg:'black',blur:false,cta:{},pp:{a:{z:100,x:50,y:30},b:{z:100,x:50,y:30}},fmt:'story',kind:'terminy',src:'shop',pos:35,tag:'',l1:'',l2:'',txt:'',day:iso(new Date()),slots:{}};
+let s={loc:'',bg:'black',blur:false,cta:{},pp:{a:{z:100,x:50,y:30},b:{z:100,x:50,y:30}},fmt:'story',kind:'terminy',src:'shop',own:{z:100,x:50,y:35},alpha:false,tag:'',l1:'',l2:'',txt:'',day:iso(new Date()),slots:{}};
 let ownPhoto=null;const pp={a:null,b:null}; // fotky Pred a Po (len v pamäti)
 const GRID=[];for(let m=8*60;m<20*60;m+=30)GRID.push(pad(m/60|0)+':'+pad(m%60));
 const cache={};
@@ -60,11 +60,13 @@ const kind=()=>KIND.find(k=>k[0]===s.kind)||KIND[0];
 
 function load(o){
   if(o&&typeof o==='object'){if(o.pp&&typeof o.pp==='object')for(const k of['a','b'])if(o.pp[k]&&typeof o.pp[k]==='object')for(const q of['z','x','y'])if(typeof o.pp[k][q]==='number')s.pp[k][q]=o.pp[k][q];if(typeof o.blur==='boolean')s.blur=o.blur;if(o.cta&&typeof o.cta==='object')s.cta=Object.fromEntries(Object.entries(o.cta).filter(([k,v])=>typeof v==='boolean'));for(const k of['loc','bg','fmt','day','kind','src','tag','l1','l2','txt'])if(typeof o[k]==='string')s[k]=o[k];
-    if(typeof o.pos==='number')s.pos=o.pos;if(o.slots&&typeof o.slots==='object')s.slots=o.slots}
+    if(typeof o.pos==='number')s.own.y=o.pos; // staršie uložené nastavenie: len posun hore/dole
+    if(o.own&&typeof o.own==='object')for(const q of['z','x','y'])if(typeof o.own[q]==='number')s.own[q]=o.own[q];if(typeof o.alpha==='boolean')s.alpha=o.alpha;if(o.slots&&typeof o.slots==='object')s.slots=o.slots}
   const t=iso(new Date());
   for(const k in s.slots)if(k<t||!Array.isArray(s.slots[k])||!s.slots[k].length)delete s.slots[k];
   if(s.day<t)s.day=t;if(!FMT[s.fmt]||(s.fmt==='reels'&&!HL))s.fmt='story';if(!KIND.some(k=>k[0]===s.kind))s.kind=KIND[0][0];
   if(!LOC.some(l=>l[0]===s.loc))s.loc='';if(!['shop','own','bg'].includes(s.src)||(s.src==='own'&&!ownPhoto))s.src='shop';if(!['black','mono'].includes(s.bg))s.bg='black';if(typeof s.blur!=='boolean')s.blur=false;
+  const lim=(o)=>{o.z=Math.min(250,Math.max(100,o.z));o.x=Math.min(100,Math.max(0,o.x));o.y=Math.min(100,Math.max(0,o.y))};lim(s.own);lim(s.pp.a);lim(s.pp.b);
 }
 function changed(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}ui();draw()}
 function toggle(t){const a=new Set(s.slots[s.day]||[]);a.has(t)?a.delete(t):a.add(t);
@@ -73,6 +75,10 @@ function toggle(t){const a=new Set(s.slots[s.day]||[]);a.has(t)?a.delete(t):a.ad
 // miesto na odkaz: predvolené pri termínoch, dnes a víkende; barber si ho pri každom druhu prepne, voľba sa pamätá
 const wantCta=K=>K[0] in s.cta?!!s.cta[K[0]]:(!!K[5]||K[0]==='vikend');
 const hid=(id,v)=>{const e=$(id);if(e)e.hidden=v}; // prvok nemusí na stránke byť (hlavný účet nemá tabuľku časov)
+// posuvníky fotky: pri 100 % fotka vyplní rám presne v jednom smere, tam sa nemá kam posúvať (Miro 23. 12.: „nedá sa posúvať hore a dole“), preto sa ten posuvník vypne a popisok povie prečo
+const slackUi=(ix,iy,ph,o,w,h)=>{const sc=ph?Math.max(w/ph.width,h/ph.height)*o.z/100:1,sx=!ph||ph.width*sc-w>1,sy=!ph||ph.height*sc-h>1;
+  const lab=(id,t,ok,dim)=>{$(id).disabled=!ok;const l=document.querySelector('label[for="'+id+'"]');if(l)l.textContent=ok?t:t+' (fotka vypĺňa celú '+dim+', najprv ju priblíž)'};
+  lab(ix,'Posun doľava / doprava',sx,'šírku');lab(iy,'Posun hore / dole',sy,'výšku')};
 const applyKind=()=>{const K=kind();s.tag=K[2];s.l1=K[3];s.l2=K[4];s.txt=''}; // hlavný účet: šablóna predvyplní tag a nadpis
 function ui(){
   const K=kind();
@@ -80,11 +86,14 @@ function ui(){
   if(HL){if(K[0]==='reels')s.fmt='reels';else if(s.fmt==='reels')s.fmt='story'} // obálka Reels má pevný formát
   hid('fmtbox',HL&&K[0]==='reels');
   $('ctabox').hidden=s.fmt!=='story';$('cta').checked=wantCta(K);
-  $('fotobox').hidden=PP;$('ppbox').hidden=!PP;$('tag').hidden=PP;for(const k of['a','b']){$('pz'+k).value=s.pp[k].z;$('px'+k).value=s.pp[k].x;$('py'+k).value=s.pp[k].y}
+  const F=FMT[s.fmt];
+  $('fotobox').hidden=PP;$('ppbox').hidden=!PP;$('tag').hidden=PP;for(const k of['a','b']){$('pz'+k).value=s.pp[k].z;$('px'+k).value=s.pp[k].x;$('py'+k).value=s.pp[k].y;slackUi('px'+k,'py'+k,pp[k],s.pp[k],F.w/2,F.h)}
   $('loc').value=s.loc;$('kind').value=s.kind;hid('locbox',HL&&s.src!=='shop'); // hlavný účet: prevádzka je len zdroj fotky
   for(const b of $('src').children)b.setAttribute('aria-pressed',b.dataset.s===s.src);
   $('bgbox').hidden=s.src!=='bg';$('blurbox').hidden=s.src==='bg'||K[0]==='predpo';$('blur').checked=s.blur;for(const b of $('bgbox').children)b.setAttribute('aria-pressed',b.dataset.b===s.bg);
-  $('ownbox').hidden=s.src!=='own';$('pos').value=s.pos;
+  $('ownbox').hidden=s.src!=='own';for(const q of['z','x','y'])$('o'+q).value=s.own[q];slackUi('ox','oy',ownPhoto,s.own,F.w,F.h);
+  // obálka Reels bez pozadia (hlavný účet, Miro 23. 12.): priehľadné PNG na video, fotka sa nevyberá
+  const RE=HL&&K[0]==='reels',AL=RE&&s.alpha;hid('alphabox',!RE);if($('alpha'))$('alpha').checked=AL;hid('src',AL);if(AL)for(const i of['locbox','bgbox','blurbox','ownbox'])hid(i,true);
   $('custom').hidden=HL?PP:s.kind!=='vlastny';if($('l1').value!==s.l1)$('l1').value=s.l1;if($('tag').value!==s.tag)$('tag').value=s.tag;$('tag').placeholder=defTag(K)||'Červený štítok (dátum, mesto)';if($('l2').value!==s.l2)$('l2').value=s.l2;
   hid('slotsbox',!K[5]);hid('textbox',!!K[5]||PP);if($('txt').value!==s.txt)$('txt').value=s.txt;if(HL)$('txt').placeholder=K[7]||'Text pod nadpisom (nepovinné, max 3 riadky)';
   for(const b of $('fmt').children)b.setAttribute('aria-pressed',b.dataset.f===s.fmt);
@@ -147,7 +156,7 @@ function drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm){
   if(CTA){const y=bottom-logoH-72-ctaH;x.save();x.globalAlpha=.5;x.strokeStyle=STYLE.ink;x.lineWidth=3;x.setLineDash([16,12]);x.beginPath();x.roundRect(cxm-ctaW/2+1.5,y+1.5,ctaW-3,ctaH-3,32);x.stroke();x.fillStyle=STYLE.ink;capText(x,CTA,cxm,y+ctaH/2,600,34,'center');x.restore()}
   // logo dole na stred v oboch formátoch
   if(logo)x.drawImage(logo,cxm-LW/2,bottom-logoH,LW,logoH);else if(mono){const mh=104,mw=mh*mono.width/mono.height;x.drawImage(mono,cxm-mw/2,bottom-mh,mw,mh)}
-  const v=$('c');v.dataset.blur='';v.width=F.w;v.height=H;v.getContext('2d').drawImage(c,0,0);
+  const v=$('c');v.dataset.blur='';v.dataset.alpha='';v.width=F.w;v.height=H;v.getContext('2d').drawImage(c,0,0);
   const need=!pp.a||!pp.b;$('msg').textContent='';
   const needLoc=!L&&!HL; // hlavný účet: logo je monogram, prevádzka netreba
   $('go').textContent=needLoc?'Vyber prevádzku':need?'Nahraj obe fotky':'Vytvoriť obrázok';$('go').disabled=needLoc||need;
@@ -160,8 +169,8 @@ async function draw(){
   const count=rows.reduce((a,r)=>a+r.t.length,0);
   const c=document.createElement('canvas');c.width=F.w;c.height=F.h;const x=c.getContext('2d');
   await Promise.all([...[200,400,600].map(w=>document.fonts.load(font(w,40),'Ľž0')),...[300,800].map(w=>document.fonts.load(w+' 40px MMGX','ĽŽÝÁÍ'))]);
-  const own=s.src==='own'&&ownPhoto,noPhoto=s.src==='bg',BG=noPhoto?s.bg:'',BLUR=!noPhoto&&s.blur; // BLUR = barber chce rozmazanú fotku
-  const ph=own?ownPhoto:(L&&await img(ROOT+'media/'+L[4]+'.webp').catch(()=>null)),mono=await img(ROOT+'media/mono.webp').catch(()=>null);
+  const own=s.src==='own'&&ownPhoto,noPhoto=s.src==='bg',BG=noPhoto?s.bg:'',BLUR=!noPhoto&&s.blur,ALPHA=HL&&K[0]==='reels'&&s.alpha; // BLUR = barber chce rozmazanú fotku; ALPHA = obálka Reels bez pozadia (priehľadné PNG na video)
+  const ph=ALPHA?null:own?ownPhoto:(L&&await img(ROOT+'media/'+L[4]+'.webp').catch(()=>null)),mono=await img(ROOT+'media/mono.webp').catch(()=>null);
   // dole vpravo logo vybranej prevádzky (biele PNG zo sady), bez prevádzky monogram
   // hlavný účet (Miro 23. 12.): v pätke len monogram, bez ohľadu na prevádzku
   const logo=HL?await img(ROOT+'assets/loga/MMG_monogram_biele.png').catch(()=>null):L&&await img(ROOT+'assets/loga/MMG_'+L[4].split('_')[0]+'_logo_biele.png').catch(()=>null);
@@ -173,7 +182,7 @@ async function draw(){
   // placeholder na IG nálepku s odkazom (Miro 23. 12.): čiarkovaný rámik s oblými rohmi, 50 % krytie, len v story pri termínoch, dnes a víkende
   const CTA=CEN&&wantCta(K)?'TU VLOŽ ODKAZ':'',ctaPx=34,ctaW=540,ctaH=CTA?112:0,gCta=CTA?64:0;
   if(id!==job)return;
-  x.fillStyle=STYLE.bg;x.fillRect(0,0,F.w,F.h);
+  if(!ALPHA){x.fillStyle=STYLE.bg;x.fillRect(0,0,F.w,F.h)}
   if(K[0]==='predpo')return drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm);
   // Mirov layout (23. 12.): všetko na ľavej osi. Červený tag s údajom, pod ním veľký nadpis Zalando Sans Expanded verzálky (1. riadok 800, 2. riadok 300), tabuľka časov, dole logo prevádzky. Bez hlavičky, mesta a mena.
   const tagT=(s.tag.trim()||defTag(K)).toUpperCase();
@@ -208,13 +217,16 @@ async function draw(){
   const blurBg=(src,dark)=>{const small=(s0,w)=>{const q=document.createElement('canvas');q.width=w;q.height=Math.round(w*F.h/F.w);const k=q.getContext('2d');k.imageSmoothingQuality='high';
       const v=Math.max(q.width/s0.width,q.height/s0.height);k.drawImage(s0,(q.width-s0.width*v)/2,(q.height-s0.height*v)/2,s0.width*v,s0.height*v);return q};
     let q=src;for(const w of[540,180,60,14,40,120,540])q=small(q,w);x.drawImage(q,0,0,F.w,F.h);x.fillStyle='rgba(0,0,0,'+dark+')';x.fillRect(0,0,F.w,F.h)};
-  if(noPhoto){
+  if(ALPHA){
+    // bez pozadia: len tmavý prechod pod textom, aby bol čitateľný na akomkoľvek videu; hore ostáva priehľadno
+    fade(topY-F.h*.2,topY+F.h*.11,.9);
+  }else if(noPhoto){
     // bez fotky (Miro 23. 12.): čierna, alebo monogram tón v tóne (v story na stred, v poste veľký vpravo hore)
     if(BG==='mono'&&mono){x.save();x.globalAlpha=.06;if(CEN){const mh=F.h*.6,mw=mh*mono.width/mono.height;x.drawImage(mono,cxm-mw/2,F.h*.1,mw,mh)}else{const mh=F.h*1.05,mw=mh*mono.width/mono.height;x.drawImage(mono,F.w-mw*.78,-mh*.08,mw,mh)}x.restore()}
   }else if(ph&&BLUR){blurBg(ph,.72)}
   else if(ph&&own){
-    // vlastná fotka: na celú plochu, posun hore/dole podľa posuvníka
-    const pw=ph.width,p=ph.height,sc=Math.max(F.w/pw,F.h/p),dx=(F.w-pw*sc)/2,dy=(F.h-p*sc)*(s.pos/100);
+    // vlastná fotka: na celú plochu, priblíženie a posun oboma smermi podľa posuvníkov (ako Pred a Po)
+    const o=s.own,pw=ph.width,p=ph.height,sc=Math.max(F.w/pw,F.h/p)*o.z/100,dx=(F.w-pw*sc)*o.x/100,dy=(F.h-p*sc)*o.y/100;
     x.imageSmoothingQuality='high';x.drawImage(ph,dx,dy,pw*sc,p*sc);
     fade(topY-F.h*.2,topY+F.h*.11,.9);
   }else if(ph){
@@ -260,12 +272,12 @@ async function draw(){
   const lgx=CEN?cxm-LW/2:F.x;
   if(logo)x.drawImage(logo,lgx,bottom-logoH,LW,logoH);
   else if(mono){const mh=104,mw=mh*mono.width/mono.height;x.drawImage(mono,CEN?cxm-mw/2:F.x,bottom-mh,mw,mh)}
-  const v=$('c');v.dataset.blur=blurred?'1':'';v.width=F.w;v.height=F.h;v.getContext('2d').drawImage(c,0,0);
-  const needSlots=K[5]&&!count,needText=((K[0]==='vlastny'||HL)&&!s.l1.trim()&&!s.l2.trim())||(K[0]==='oznam'&&!s.txt.trim()),needLoc=!L&&(!HL||s.src==='shop');
-  $('msg').textContent=over?'Všetky časy sa nezmestia, na obrázku chýbajú posledné. Uber dni alebo časy.':blurred?'Pri toľkom texte sa barber a klient nezmestia nad nadpis, fotka je preto rozmazaná. Pomôže menej dní alebo formát story.':'';
+  const v=$('c');v.dataset.blur=blurred?'1':'';v.dataset.alpha=ALPHA?'1':'';v.width=F.w;v.height=F.h;v.getContext('2d').drawImage(c,0,0);
+  const needSlots=K[5]&&!count,needText=((K[0]==='vlastny'||HL)&&!s.l1.trim()&&!s.l2.trim())||(K[0]==='oznam'&&!s.txt.trim()),needLoc=!L&&(!HL||(s.src==='shop'&&!ALPHA));
+  $('msg').textContent=over?'Všetky časy sa nezmestia, na obrázku chýbajú posledné. Uber dni alebo časy.':blurred?'Pri toľkom texte sa barber a klient nezmestia nad nadpis, fotka je preto rozmazaná. Pomôže menej dní alebo formát story.':ALPHA?'Šachovnica je priehľadná plocha, tam bude vidieť video. Súbor ulož ako PNG, nie JPG.':'';
   $('go').textContent=needLoc?'Vyber prevádzku':needSlots?'Pridaj aspoň jeden čas':needText?(K[0]==='oznam'?'Napíš text oznamu':'Napíš nadpis'):over?'Uber dni alebo časy':'Vytvoriť obrázok';
   $('go').disabled=needLoc||needSlots||needText||over;
-  return{c,L,K};
+  return{c,L,K,alpha:ALPHA};
 }
 
 // ── Uloženie: v Claude cez downloads, na vlastnom webe cez zdieľanie alebo stiahnutie, inak podržaním prsta ──
@@ -282,23 +294,21 @@ if(alone)saver=async()=>{
   if(touch&&navigator.canShare?.({files:[fl]}))return navigator.share({files:[fl]});
   const a=document.createElement('a');a.href=URL.createObjectURL(file.blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
 else self.claude?.use?.('downloads').then(d=>{if(d){saver=()=>d.save({filename:file.name,data:file.blob});how(file?.kind)}}).catch(()=>{});
-function open(blob,name,src,kind){file={blob,name,kind};const vid=kind==='video',v=$('outv');$('out').hidden=vid;if(!vid)$('out').src=src;if(v){v.hidden=!vid;if(vid)v.src=src;else v.removeAttribute('src')}
+function open(blob,name,src,kind){file={blob,name,kind};$('out').dataset.alpha='';const vid=kind==='video',v=$('outv');$('out').hidden=vid;if(!vid)$('out').src=src;if(v){v.hidden=!vid;if(vid)v.src=src;else v.removeAttribute('src')}
   $('err').textContent='';how(kind);$('d').showModal();$('d').scrollTop=0}
 $('go').onclick=async()=>{
   const r=await draw();if(!r)return;
   const blob=await new Promise(o=>r.c.toBlob(o,'image/png'));
-  open(blob,(HL?'MMG_Barbers':'MMG_'+r.L[4])+'_'+r.K[0]+'_'+s.fmt+'.png',r.c.toDataURL('image/png'),'image')};
+  open(blob,r.alpha?'MMG_Barbers_obalka-reels_bez-pozadia_1080x1920.png':(HL?'MMG_Barbers':'MMG_'+r.L[4])+'_'+r.K[0]+'_'+s.fmt+'.png',r.c.toDataURL('image/png'),'image');$('out').dataset.alpha=r.alpha?'1':''};
 $('save').onclick=async()=>{$('err').textContent='';try{await saver()}catch(e){if(e?.name!=='AbortError')$('err').textContent=touch?'Uloženie neprešlo. Podrž prst na obrázku a ulož ho do fotiek.':'Uloženie neprešlo. Klikni na obrázok pravým tlačidlom a ulož ho.'}};
 $('back').onclick=()=>$('d').close();
 
 // ── Assety: zoznam je v assets/assety.json (robí ho sada IG šablón), súbory sa vymieňajú bez zásahu do stránky ──
 const CAT={loga:'Logá',stickery:'Stickery',ikony:'Ikony'};
-// hlavný účet, Na stiahnutie (Miro 23. 12.): rámček rohy nad Reels a dve schválené outrá, obe aj bez zvuku; videá sa nevkladajú do cache (sw.js)
+// hlavný účet, Na stiahnutie (Miro 23. 12.): rámček rohy nad Reels a dve schválené outrá, len so zvukom (Miro 23. 12. 15:54 vyradil verzie bez zvuku); videá sa nevkladajú do cache (sw.js)
 const DL=[['assets/ramcek/MMG_Barbers_ramcek_rohy_1080x1920.png','Rámček na Reels','rohy s monogramom, priehľadné PNG 1080×1920','asset'],
 ['media/outro/MMG_Barbers_outro-prevadzky_1080x1920.mp4','Outro – prevádzky (3,6 s)','so zvukom','video'],
-['media/outro/MMG_Barbers_outro-prevadzky_1080x1920_bez-zvuku.mp4','Outro – prevádzky (3,6 s)','bez zvuku','video'],
-['media/outro/MMG_Barbers_outro-logo_1080x1920.mp4','Outro – logo (3,5 s)','so zvukom','video'],
-['media/outro/MMG_Barbers_outro-logo_1080x1920_bez-zvuku.mp4','Outro – logo (3,5 s)','bez zvuku','video']];
+['media/outro/MMG_Barbers_outro-logo_1080x1920.mp4','Outro – logo (3,5 s)','so zvukom','video']];
 function card(url,thumb,label,sub,kind,light){
   const b=document.createElement('button');b.type='button';b.className='card';
   const im=document.createElement('div');im.className='im'+(light?' light':'');const i=document.createElement('img');i.loading='lazy';i.alt='';i.src=thumb;im.append(i);
@@ -364,7 +374,8 @@ $('loc').onchange=e=>{s.loc=e.target.value;changed()};
 $('kind').onchange=e=>{s.kind=e.target.value;s.tag='';if(HL)applyKind();changed()};
 $('tag').oninput=e=>{s.tag=e.target.value;changed()};$('l1').oninput=e=>{s.l1=e.target.value;changed()};$('l2').oninput=e=>{s.l2=e.target.value;changed()};
 $('txt').oninput=e=>{s.txt=e.target.value;changed()};
-$('pos').oninput=e=>{s.pos=+e.target.value;changed()};
+for(const q of['z','x','y'])$('o'+q).oninput=e=>{s.own[q]=+e.target.value;changed()};
+if($('alpha'))$('alpha').onchange=e=>{s.alpha=e.target.checked;changed()};
 $('cta').onchange=e=>{s.cta[s.kind]=e.target.checked;changed()};
 $('fmt').onclick=e=>{const f=e.target.dataset.f;if(f){s.fmt=f;changed()}};
 $('src').onclick=e=>{const v=e.target.dataset.s;if(!v)return;if(v==='own'&&!ownPhoto){s.src='own';ui();$('file').click();return}s.src=v;changed()};
