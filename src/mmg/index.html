@@ -44,6 +44,7 @@ button:disabled{opacity:.3;cursor:default}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
 .add{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:6px;margin-top:12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .link{width:auto;min-height:44px;border:0;background:none;color:var(--mute);text-decoration:underline;padding:0}
 .note{color:var(--mute);font-size:15px;margin:10px 0 0}
@@ -78,7 +79,8 @@ ul{padding-left:22px;display:grid;gap:8px;color:var(--mute)}
 <p class="note" id="installhint" hidden>Pridaj si túto stránku na plochu telefónu, otvorí sa ako appka. <a href="#navod" style="color:#fff">Ako na to</a></p>
 <form id="f">
 <div><label class="h" for="loc">Prevádzka</label><select id="loc"></select></div>
-<div id="fotobox"><h2>Fotka</h2><div class="two" id="src"><button type="button" data-s="shop">Z prevádzky</button><button type="button" data-s="own">Vlastná</button></div>
+<div id="fotobox"><h2>Fotka</h2><div class="three" id="src"><button type="button" data-s="shop">Z prevádzky</button><button type="button" data-s="own">Vlastná</button><button type="button" data-s="bg">Bez fotky</button></div>
+<div id="bgbox" hidden class="three" style="margin-top:6px"><button type="button" data-b="black">Čierna</button><button type="button" data-b="mono">Monogram</button><button type="button" data-b="blur">Rozmazaná</button></div>
 <div id="ownbox" hidden><input id="file" type="file" accept="image/*" aria-label="Vybrať fotku" style="margin-top:8px">
 <label for="pos" class="note" style="display:block">Posun fotky hore / dole</label><input id="pos" type="range" min="0" max="100" value="35"></div></div>
 <div><label class="h" for="kind">Čo oznamuješ</label><select id="kind"></select>
@@ -163,7 +165,7 @@ const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const show=t=>t, // vždy HH:MM s dvojbodkou (Miro 23. 12.)
 mins=t=>+t.slice(0,2)*60+ +t.slice(3);
 const NB='\u00a0';
-let s={loc:'',cta:{},pp:{a:{z:100,x:50,y:30},b:{z:100,x:50,y:30}},fmt:'story',kind:'terminy',src:'shop',pos:35,tag:'',l1:'',l2:'',txt:'',day:iso(new Date()),slots:{}};
+let s={loc:'',bg:'black',cta:{},pp:{a:{z:100,x:50,y:30},b:{z:100,x:50,y:30}},fmt:'story',kind:'terminy',src:'shop',pos:35,tag:'',l1:'',l2:'',txt:'',day:iso(new Date()),slots:{}};
 let ownPhoto=null;const pp={a:null,b:null}; // fotky Pred a Po (len v pamäti)
 const GRID=[];for(let m=8*60;m<20*60;m+=30)GRID.push(pad(m/60|0)+':'+pad(m%60));
 const cache={};
@@ -171,12 +173,12 @@ const img=src=>cache[src]??=new Promise((ok,no)=>{const i=new Image();i.onload=(
 const kind=()=>KIND.find(k=>k[0]===s.kind)||KIND[0];
 
 function load(o){
-  if(o&&typeof o==='object'){if(o.pp&&typeof o.pp==='object')for(const k of['a','b'])if(o.pp[k]&&typeof o.pp[k]==='object')for(const q of['z','x','y'])if(typeof o.pp[k][q]==='number')s.pp[k][q]=o.pp[k][q];if(o.cta&&typeof o.cta==='object')s.cta=Object.fromEntries(Object.entries(o.cta).filter(([k,v])=>typeof v==='boolean'));for(const k of['loc','fmt','day','kind','src','tag','l1','l2','txt'])if(typeof o[k]==='string')s[k]=o[k];
+  if(o&&typeof o==='object'){if(o.pp&&typeof o.pp==='object')for(const k of['a','b'])if(o.pp[k]&&typeof o.pp[k]==='object')for(const q of['z','x','y'])if(typeof o.pp[k][q]==='number')s.pp[k][q]=o.pp[k][q];if(o.cta&&typeof o.cta==='object')s.cta=Object.fromEntries(Object.entries(o.cta).filter(([k,v])=>typeof v==='boolean'));for(const k of['loc','bg','fmt','day','kind','src','tag','l1','l2','txt'])if(typeof o[k]==='string')s[k]=o[k];
     if(typeof o.pos==='number')s.pos=o.pos;if(o.slots&&typeof o.slots==='object')s.slots=o.slots}
   const t=iso(new Date());
   for(const k in s.slots)if(k<t||!Array.isArray(s.slots[k])||!s.slots[k].length)delete s.slots[k];
   if(s.day<t)s.day=t;if(!FMT[s.fmt])s.fmt='story';if(!KIND.some(k=>k[0]===s.kind))s.kind='terminy';
-  if(!LOC.some(l=>l[0]===s.loc))s.loc='';if(s.src==='own'&&!ownPhoto)s.src='shop';
+  if(!LOC.some(l=>l[0]===s.loc))s.loc='';if(!['shop','own','bg'].includes(s.src)||(s.src==='own'&&!ownPhoto))s.src='shop';if(!['black','mono','blur'].includes(s.bg))s.bg='black';
 }
 function changed(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}ui();draw()}
 function toggle(t){const a=new Set(s.slots[s.day]||[]);a.has(t)?a.delete(t):a.add(t);
@@ -190,6 +192,7 @@ function ui(){
   $('fotobox').hidden=PP;$('ppbox').hidden=!PP;$('tag').hidden=PP;for(const k of['a','b']){$('pz'+k).value=s.pp[k].z;$('px'+k).value=s.pp[k].x;$('py'+k).value=s.pp[k].y}
   $('loc').value=s.loc;$('kind').value=s.kind;
   for(const b of $('src').children)b.setAttribute('aria-pressed',b.dataset.s===s.src);
+  $('bgbox').hidden=s.src!=='bg';for(const b of $('bgbox').children)b.setAttribute('aria-pressed',b.dataset.b===s.bg);
   $('ownbox').hidden=s.src!=='own';$('pos').value=s.pos;
   $('custom').hidden=s.kind!=='vlastny';if($('l1').value!==s.l1)$('l1').value=s.l1;if($('tag').value!==s.tag)$('tag').value=s.tag;$('tag').placeholder=defTag(K)||'Červený štítok (dátum, mesto)';if($('l2').value!==s.l2)$('l2').value=s.l2;
   $('slotsbox').hidden=!K[5];$('textbox').hidden=!!K[5]||PP;if($('txt').value!==s.txt)$('txt').value=s.txt;
@@ -264,7 +267,7 @@ async function draw(){
   const count=rows.reduce((a,r)=>a+r.t.length,0);
   const c=document.createElement('canvas');c.width=F.w;c.height=F.h;const x=c.getContext('2d');
   await Promise.all([...[200,400,600].map(w=>document.fonts.load(font(w,40),'Ľž0')),...[300,800].map(w=>document.fonts.load(w+' 40px MMGX','ĽŽÝÁÍ'))]);
-  const own=s.src==='own'&&ownPhoto;
+  const own=s.src==='own'&&ownPhoto,noPhoto=s.src==='bg',BG=noPhoto?s.bg:'';
   const ph=own?ownPhoto:(L&&await img('media/'+L[4]+'.webp').catch(()=>null)),mono=await img('media/mono.webp').catch(()=>null);
   // dole vpravo logo vybranej prevádzky (biele PNG zo sady), bez prevádzky monogram
   const logo=L&&await img('assets/loga/MMG_'+L[4].split('_')[0]+'_logo_biele.png').catch(()=>null);
@@ -305,7 +308,10 @@ async function draw(){
   }else T=K[5]?layout(x,F,[{label:K[6]?'':'Po 1. 1.',t:['00:00']}],F.tbl):{h:0,hs:[],padY:0,px:0,per:1,col:0,lh:0};
   const topY=bottom-fixed-T.h;
   const fade=(a,b,m)=>{const g=x.createLinearGradient(0,a,0,b);for(let i=0;i<=16;i++){const t=i/16;g.addColorStop(t,'rgba(0,0,0,'+(m*t*t*(3-2*t)).toFixed(3)+')')}x.fillStyle=g;x.fillRect(0,0,F.w,F.h)};
-  if(ph&&own){
+  if(noPhoto&&BG!=='blur'){
+    // bez fotky (Miro 23. 12.): čierna, alebo monogram tón v tóne (v story na stred, v poste veľký vpravo hore)
+    if(BG==='mono'&&mono){x.save();x.globalAlpha=.06;if(CEN){const mh=F.h*.6,mw=mh*mono.width/mono.height;x.drawImage(mono,cxm-mw/2,F.h*.1,mw,mh)}else{const mh=F.h*1.05,mw=mh*mono.width/mono.height;x.drawImage(mono,F.w-mw*.78,-mh*.08,mw,mh)}x.restore()}
+  }else if(ph&&own){
     // vlastná fotka: na celú plochu, posun hore/dole podľa posuvníka
     const pw=ph.width,p=ph.height,sc=Math.max(F.w/pw,F.h/p),dx=(F.w-pw*sc)/2,dy=(F.h-p*sc)*(s.pos/100);
     x.imageSmoothingQuality='high';x.drawImage(ph,dx,dy,pw*sc,p*sc);
@@ -313,7 +319,7 @@ async function draw(){
   }else if(ph){
     // fotka prevádzky: obe hlavy musia ostať nad nadpisom; fotka sa posunie, prípadne zmenší; ak sa nezmestia, ostane z nej rozmazaná tmavá atmosféra
     const[cx,cy,z]=L[s.fmt==='post'?5:6],[ht,hb]=L[7],pw=ph.width,p=ph.height,min=F.w/pw,def=Math.max(min,F.h/p)*z,hdr=s.fmt==='post'?24:F.top; // v poste nič neprekrýva vrch, hlavy môžu začať vyššie
-    let sc=0;for(let i=0;i<=12&&!sc;i++){const v=def+(min-def)*i/12;if((hb-ht)*p*v<=topY-18-hdr)sc=v}
+    let sc=0;for(let i=0;i<=12&&!sc&&BG!=='blur';i++){const v=def+(min-def)*i/12;if((hb-ht)*p*v<=topY-18-hdr)sc=v}
     if(sc){
       const dx=Math.min(0,Math.max(F.w-pw*sc,F.w/2-cx*pw*sc));
       const dy=Math.min(0,Math.max(F.h-p*sc,F.h/2-cy*p*sc),topY-18-hb*p*sc);
@@ -323,8 +329,9 @@ async function draw(){
     }else{
       const small=(src,w)=>{const q=document.createElement('canvas');q.width=w;q.height=Math.round(w*F.h/F.w);const k=q.getContext('2d');k.imageSmoothingQuality='high';
         const v=Math.max(q.width/src.width,q.height/src.height);k.drawImage(src,(q.width-src.width*v)/2,(q.height-src.height*v)/2,src.width*v,src.height*v);return q};
-      blurred=true;let q=ph;for(const w of[540,180,60,20,60,180,540])q=small(q,w);
-      x.drawImage(q,0,0,F.w,F.h);x.fillStyle='rgba(0,0,0,.62)';x.fillRect(0,0,F.w,F.h);
+      // rozmazaná fotka: silné rozmazanie a stmavenie, aby boli prevádzky jednotné a bez fľakov
+      blurred=BG!=='blur';let q=ph;for(const w of[540,180,60,14,40,120,540])q=small(q,w);
+      x.drawImage(q,0,0,F.w,F.h);x.fillStyle='rgba(0,0,0,'+(BG==='blur'?.72:.62)+')';x.fillRect(0,0,F.w,F.h);
     }
   }
   let y=topY;x.textAlign='left';x.textBaseline='alphabetic';const lx=CEN?null:F.x;
@@ -425,6 +432,7 @@ $('pos').oninput=e=>{s.pos=+e.target.value;changed()};
 $('cta').onchange=e=>{s.cta[s.kind]=e.target.checked;changed()};
 $('fmt').onclick=e=>{const f=e.target.dataset.f;if(f){s.fmt=f;changed()}};
 $('src').onclick=e=>{const v=e.target.dataset.s;if(!v)return;if(v==='own'&&!ownPhoto){s.src='own';ui();$('file').click();return}s.src=v;changed()};
+$('bgbox').onclick=e=>{const v=e.target.dataset.b;if(v){s.bg=v;changed()}};
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});const m=2200,k=Math.min(1,m/Math.max(bmp.width,bmp.height));
     const q=document.createElement('canvas');q.width=Math.round(bmp.width*k);q.height=Math.round(bmp.height*k);q.getContext('2d').drawImage(bmp,0,0,q.width,q.height);ownPhoto=q;s.src='own';changed()}
