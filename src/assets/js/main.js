@@ -55,6 +55,17 @@
     var stage = $('.stage', open), hero = $('.hero', open), win = $('[data-win]', open), dot = $('[data-dot]', open);
     var vid = $('video', win), toggle = $('[data-reel-toggle]', win);
     var pinned = false, cut = false, rect = null, userPaused = reduce;
+    // The reel comes in several widths. Take the smallest one that still fills this screen's own pixels
+    // (a quarter of upscaling is not visible); on a metered or slow connection take the smallest.
+    var sizes = (vid.getAttribute('data-sizes') || '').split(',').map(Number).filter(Boolean);
+    if (sizes.length) {
+      var net = w.navigator.connection || {};
+      var need = net.saveData || /2g|3g/.test(net.effectiveType || '') ? 0
+        : Math.min(w.innerWidth, w.innerHeight * 16 / 9) * (w.devicePixelRatio || 1);
+      var pick = sizes[sizes.length - 1];
+      for (var i = 0; i < sizes.length; i++) if (sizes[i] * 1.25 >= need) { pick = sizes[i]; break; }
+      vid.src = vid.getAttribute('data-reel') + pick + '.mp4';   // nothing was fetched yet: preload is "none"
+    }
     vid.removeAttribute('controls');
     toggle.hidden = false;
     function label() { toggle.textContent = vid.paused ? toggle.getAttribute('data-play') : toggle.getAttribute('data-pause'); }

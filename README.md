@@ -14,7 +14,7 @@ Web MASAKRA: statický web, ktorý sa skladá z jednoduchých textových súboro
 - Anglický text projektu je v `index.md`, slovenský v `index.sk.md`. V slovenskom stačí uviesť to, čo sa prekladá (category, tag, industry, scope, summary, `alts` s popismi obrázkov) a text pod čiarou. Obrázky a ostatné údaje sa berú z `index.md`.
 
 ## Domovská stránka
-- Úvod: nadpis `h1` v `texts.json` (každý riadok zvlášť), showreel `src/assets/media/reel.mp4` a náhľad `reel.jpg`.
+- Úvod: nadpis `h1` v `texts.json` (každý riadok zvlášť). Showreel je v `src/assets/media` vo viacerých šírkach, `reel-1280.mp4`, `reel-1920.mp4`, `reel-2560.mp4` a `reel-3840.mp4`; stránka si vyberie najmenší, ktorý vyplní body daného displeja (na Macu s dvojnásobnou hustotou je to 2560 alebo 3840). Úvodný obrázok je `reel-poster.jpg` (2560 × 1440). Ďalšiu šírku stačí pridať ako `reel-<šírka>.mp4`.
 - Identity firiem: poradie je v `site.json` v zozname `walls`. Projekt musí mať v `index.md` blok `wall:` (big, a, b = tri obrázky, bg a fg = farby pásu, kicker = krátky popis).
 - Ďalšie identity: zoznam `identities` v `site.json`, obrázky `src/assets/media/id/<slug>-a.webp` (logo) a `-b.webp` (vzor), 960 × 540 px.
 - Ďalšie projekty: všetky ostatné projekty podľa `order`. Náhľad je `thumb.webp` v priečinku projektu (800 × 600 px), inak cover.

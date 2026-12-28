@@ -19,6 +19,10 @@ const PROD = process.argv.includes('--prod');
 const siteBase = JSON.parse(fs.readFileSync(path.join(SRC, 'site.json'), 'utf8'));
 const TEXTS = JSON.parse(fs.readFileSync(path.join(SRC, 'texts.json'), 'utf8'));
 const LANGS = { sk: '', en: 'en/' };            // language → folder prefix
+// The showreel is exported in several widths (reel-<width>.mp4); the page script picks the one that fits the visitor's screen.
+const REEL = fs.readdirSync(path.join(SRC, 'assets', 'media'))
+  .map((f) => /^reel-(\d+)\.mp4$/.exec(f)).filter(Boolean).map((m) => +m[1]).sort((a, b) => a - b);
+const REEL_DEFAULT = REEL.find((w) => w >= 1920) || REEL[REEL.length - 1];   // what a browser without scripts gets
 const MAIN = 'sk';                                // the language at the site root
 let L = TEXTS[MAIN], LANG = MAIN, site = siteBase; // set per language in the build loop
 function setLang(lang) {
@@ -325,7 +329,7 @@ ${header(root, base, true, page)}
 </div>
 <div class="win" data-win>
 <div class="win-fit">
-<video muted loop playsinline preload="none" controls poster="${root}assets/media/reel.jpg" src="${root}assets/media/reel.mp4" aria-label="${esc(L.reelLabel)}"></video>
+<video muted loop playsinline preload="none" controls poster="${root}assets/media/reel-poster.jpg" src="${root}assets/media/reel-${REEL_DEFAULT}.mp4" data-reel="${root}assets/media/reel-" data-sizes="${REEL.join(',')}" aria-label="${esc(L.reelLabel)}"></video>
 <div class="win-bar">
 <span class="chip">${t(L.reelLabel)}</span>
 <button class="chip" type="button" data-reel-toggle data-pause="${esc(L.reelPause)}" data-play="${esc(L.reelPlay)}" hidden>${t(L.reelPause)}</button>
