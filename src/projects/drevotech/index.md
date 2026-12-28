@@ -16,6 +16,13 @@ cover:
   src: 01-logo.webp
   alt: DREVOTECH logo on black
   ratio: 16-9
+  hold: 1.4
+  loop:
+  - {src: 01-znak.svg, t: 0.7}
+  - {src: 04-vzor.svg, t: 0.7}
+  - {src: 05-reklama.webp, t: 0.8}
+  - {src: 06-web.webp, t: 0.8}
+  - {src: 09-dom.webp, t: 0.8}
 thumb: 01-logo.webp
 wall:
   big: 01-logo.webp
@@ -26,17 +33,20 @@ wall:
   kicker: Windows and doors · more than 30 years on the market
 captions: true
 gallery:
-- src: 02-znak.webp
+- src: 02-znak.svg
+  anim: true
   alt: The mark and its construction
   w: 1920
   h: 1080
   span: 12
-- src: 04-vzor.webp
+- src: 04-vzor.svg
+  anim: true
   alt: Pattern built from the mark
   w: 1920
   h: 1080
   span: 6
 - src: 03-farby.webp
+  anim: 03-farby.svg
   alt: Company colours
   w: 1920
   h: 1080

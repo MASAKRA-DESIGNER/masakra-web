@@ -160,10 +160,26 @@ function sizesOfSpan(span) {
   return `(max-width: 760px) ${phone}, (min-width: 2400px) ${down((2192 * span) / 12 + (span - 1) * 16)}px, calc(${down((span / 12) * 100)}vw - ${cut}px)`;
 }
 const sizesOfWall = (big) => (big ? '(max-width: 760px) 100vw, (min-width: 2400px) 1600px, 66.6vw' : '(max-width: 760px) 50vw, (min-width: 2400px) 800px, 33.3vw');
-const altOf = (p, src) => (p.gallery || []).find((g) => g.src === src)?.alt || (p.cover?.src === src ? p.cover.alt : '') || p.title;
-function media(img, ratio) {
+const stem = (f) => String(f || '').replace(/\.\w+$/, '');   // a picture can be in the gallery as .svg and on a wall as .webp
+const altOf = (p, src) => (p.gallery || []).find((g) => stem(g.src) === stem(src))?.alt || (p.cover?.src === src ? p.cover.alt : '') || p.title;
+function media(img, ratio, loop) {
   const r = 'r-' + (img?.ratio || ratio || '16-9');
-  return `<div class="media ${r}"><img src="${esc(img.src)}"${img.set || ''} alt="${esc(img.alt || '')}" loading="lazy" decoding="async"></div>`;
+  return `<div class="media ${r}"${loop ? loop.attrs : ''}><img src="${esc(img.src)}"${img.set || ''} alt="${esc(img.alt || '')}" loading="lazy" decoding="async">${loop ? loop.frames : ''}</div>`;
+}
+// A cover can be followed by more pictures, shown one after another in hard cuts (cover.loop, seconds per picture in `t`).
+// Only the cover itself is in the first paint: the page script fetches the others once the page has loaded and starts the
+// cycle when all of them are ready. A frame stays under the next one, so a picture that decodes late never shows a gap.
+function coverLoop(p, url) {
+  const c = p.cover || {};
+  if (!c.loop || !c.loop.length) return null;
+  const sec = (n) => String(Math.round(n * 100) / 100);
+  let at = c.hold || 1.4;                                   // how long the cover itself stays
+  const start = c.loop.map((f) => { const a = at; at += f.t || 0.75; return a; });
+  const frames = c.loop.map((f, i) => {
+    const set = srcset(p.slug, f.src, url, SIZES_COVER).replace(' srcset=', ' data-srcset=');
+    return `<img data-src="${url}${esc(f.src)}"${set} alt="" aria-hidden="true" decoding="async" data-a="${sec(start[i])},${sec(i + 2 < start.length ? start[i + 2] : at)}" hidden>`;
+  }).join('');
+  return { attrs: ` data-loop data-dur="${sec(at)}" data-loops="${c.passes || 2}"`, frames };
 }
 function video(v, ratio) {
   // Muted looping clip. Loaded and played only while on screen (assets/js/main.js); the poster shows until then.
@@ -174,9 +190,12 @@ function video(v, ratio) {
 function natural(img) {
   // Gallery item: a video loop, a cropped image (ratio set) or an image at its own proportions.
   if (img.video) return video(img, img.ratio || '1-1');
-  if (img.ratio) return `<div class="media r-${img.ratio}"><img src="${esc(img.src)}"${img.set || ''} alt="${esc(img.alt || '')}" loading="lazy" decoding="async"${img.pos ? ` style="object-position:${esc(img.pos)}"` : ''}></div>`;
+  // `anim`: an SVG that is laid over the picture and plays while it is on screen (assets/js/main.js); the picture is what shows
+  // without it. `anim: true` when the picture itself is that SVG.
+  const anim = img.anim ? ` data-anim="${esc(img.anim)}"` : '';
+  if (img.ratio) return `<div class="media r-${img.ratio}"${anim}><img src="${esc(img.src)}"${img.set || ''} alt="${esc(img.alt || '')}" loading="lazy" decoding="async"${img.pos ? ` style="object-position:${esc(img.pos)}"` : ''}></div>`;
   const wh = img.w && img.h ? ` width="${img.w}" height="${img.h}"` : '';
-  return `<div class="media natural"><img src="${esc(img.src)}"${img.set || ''} alt="${esc(img.alt || '')}"${wh} loading="lazy" decoding="async"></div>`;
+  return `<div class="media natural"${anim}><img src="${esc(img.src)}"${img.set || ''} alt="${esc(img.alt || '')}"${wh} loading="lazy" decoding="async"></div>`;
 }
 
 // ---------- layout ----------
@@ -480,11 +499,11 @@ function projectPage(p, next) {
     ? `<section class="wrap cs-results"><h2 class="lbl">${t(L.csResults)}</h2><div class="results">${p.results.map((r) => `<div class="res"><span class="v">${t(r.value)}</span><span class="k">${t(r.label)}</span></div>`).join('')}</div></section>` : '';
   const quote = p.quote && p.quote.text
     ? `<section class="wrap cs-quote"><p class="lbl">${t(L.csQuote)}</p><blockquote class="quote"><p>${esc(L.qOpen)}${hl(p.quote.text)}${esc(L.qClose)}</p></blockquote><p class="who"><b>${t(p.quote.name)}</b>${p.quote.role ? `<span>${t(p.quote.role)}</span>` : ''}</p></section>` : '';
-  const cover = p.cover && p.cover.src ? media({ ...p.cover, src: `${img}${p.cover.src}`, set: srcset(p.slug, p.cover.src, img, SIZES_COVER), ratio: p.cover.ratio || '16-9' }, '16-9') : '';
+  const cover = p.cover && p.cover.src ? media({ ...p.cover, src: `${img}${p.cover.src}`, set: srcset(p.slug, p.cover.src, img, SIZES_COVER), ratio: p.cover.ratio || '16-9' }, '16-9', coverLoop(p, img)) : '';
   const gallery = (p.gallery || []).map((g) => {
     const span = g.span || 12;
     const pos = g.start ? ` style="grid-column:${g.start} / span ${span}"` : '';
-    const im = g.video ? { ...g, video: `${img}${g.video}`, poster: g.poster ? `${img}${g.poster}` : '' } : { ...g, src: `${img}${g.src}`, set: srcset(p.slug, g.src, img, sizesOfSpan(span)) };
+    const im = g.video ? { ...g, video: `${img}${g.video}`, poster: g.poster ? `${img}${g.poster}` : '' } : { ...g, src: `${img}${g.src}`, set: srcset(p.slug, g.src, img, sizesOfSpan(span)), anim: g.anim ? `${img}${g.anim === true ? g.src : g.anim}` : '' };
     const cap = g.caption || (p.captions ? g.alt : '');
     return `<figure class="s${span}${g.start ? ' at' : ''}"${pos} data-rv><div class="tile">${natural(im)}</div>${cap ? `<figcaption${g.caption ? '' : ' aria-hidden="true"'}>${t(cap)}</figcaption>` : ''}</figure>`;
   }).join('\n');

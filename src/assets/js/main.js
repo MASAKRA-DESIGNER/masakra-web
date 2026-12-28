@@ -174,6 +174,122 @@
   }
   if (reduce) $$('.cs-film video').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
 
+  // ---------- project pages: pictures that build themselves ----------
+  // A picture can have a moving version: an SVG laid over it (data-anim) whose parts carry their own timing, or, for a
+  // cover, further pictures stacked on it (data-loop). Both run on one clock and only while they are on screen.
+  //   data-dur    length of one pass in seconds         data-from  where a pass starts: a moment that shows the finished picture
+  //   data-loops  number of passes, then it rests       data-a     "in,out" seconds between which a part is shown (a hard cut)
+  //   data-d      "start,end,length": a line draws itself      data-r  "start,end,cx,cy,degrees": a part turns around a point
+  var movers = $$('[data-anim],[data-loop]');
+  if (movers.length && !reduce && 'IntersectionObserver' in w && !(w.navigator.connection && w.navigator.connection.saveData)) (function () {
+    var running = [], clock = false;
+    function tick(now) {
+      clock = false;
+      for (var i = running.length - 1; i >= 0; i--) running[i].step(now);
+      if (running.length) { clock = true; w.requestAnimationFrame(tick); }
+    }
+    function timeline(root) {
+      var num = function (k) { return parseFloat(root.getAttribute(k)) || 0; };
+      var list = function (el, k) { return el.getAttribute(k).split(';').map(function (x) { return x.split(',').map(Number); }); };
+      var dur = num('data-dur'), from = num('data-from'), passes = num('data-loops');
+      var cuts = $$('[data-a]', root).map(function (el) { return { el: el, at: list(el, 'data-a'), on: null }; });
+      var draws = $$('[data-d]', root).map(function (el) {
+        var v = list(el, 'data-d')[0];
+        el.style.strokeDasharray = v[2] + ' ' + (v[2] + 2);
+        return { el: el, v: v, p: -1 };
+      });
+      var turns = $$('[data-r]', root).map(function (el) { return { el: el, v: list(el, 'data-r')[0], p: -1 }; });
+      var t0 = 0, on = false, me;
+      function show(t) {          // the picture at second t; only what changed since the last call is written
+        var i, j, c, x, p;
+        for (i = 0; i < cuts.length; i++) {
+          c = cuts[i]; x = false;
+          for (j = 0; j < c.at.length; j++) if (t >= c.at[j][0] && t < c.at[j][1]) x = true;
+          if (x !== c.on) { c.on = x; c.el.style.visibility = x ? 'visible' : 'hidden'; }
+        }
+        for (i = 0; i < draws.length; i++) {
+          c = draws[i]; p = 1 - Math.pow(1 - clamp((t - c.v[0]) / (c.v[1] - c.v[0]), 0, 1), 3);
+          if (p !== c.p) { c.p = p; c.el.style.strokeDashoffset = (c.v[2] * (1 - p)).toFixed(2); }
+        }
+        for (i = 0; i < turns.length; i++) {
+          c = turns[i]; p = ease(clamp((t - c.v[0]) / (c.v[1] - c.v[0]), 0, 1));
+          if (p !== c.p) { c.p = p; c.el.setAttribute('transform', 'rotate(' + (c.v[4] * p).toFixed(2) + ' ' + c.v[2] + ' ' + c.v[3] + ')'); }
+        }
+      }
+      me = {
+        show: show,
+        play: function () { if (on) return; on = true; t0 = 0; running.push(me); if (!clock) { clock = true; w.requestAnimationFrame(tick); } },
+        stop: function () { if (!on) return; on = false; running.splice(running.indexOf(me), 1); show(from); },
+        step: function (now) {
+          if (!t0) t0 = now;
+          var e = (now - t0) / 1000;
+          if (passes && e >= passes * dur) me.stop(); else show((from + e) % dur);
+        }
+      };
+      show(from);
+      return me;
+    }
+    // It plays while at least half of the picture, or half of the screen's height, shows it, and starts over when it comes back.
+    var eye = new IntersectionObserver(function (entries) {
+      entries.forEach(function (x) {
+        var el = x.target, vh = x.rootBounds ? x.rootBounds.height : w.innerHeight;
+        el._see = x.isIntersecting && (x.intersectionRatio >= 0.5 || x.intersectionRect.height >= vh * 0.5);
+        if (el._line) { if (el._see) el._line.play(); else el._line.stop(); }
+      });
+    }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6] });
+    function ready(el, root) { el._line = timeline(root); if (el._see) el._line.play(); }
+    // --px = how many of the drawing's own units one screen pixel covers; a hairline uses it so it never gets thinner than the screen can show.
+    var drawings = [];
+    function unit(svg) {
+      var v = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
+      if (r.width && r.height && v.width) svg.style.setProperty('--px', Math.min(v.width / r.width, v.height / r.height).toFixed(3));
+    }
+    w.addEventListener('resize', function () { drawings.forEach(unit); });
+    // The SVG is fetched when its picture is about a screen away and laid over it.
+    var near = new IntersectionObserver(function (entries) {
+      entries.forEach(function (x) {
+        if (!x.isIntersecting) return;
+        var el = x.target, r = new XMLHttpRequest();
+        near.unobserve(el);
+        r.open('GET', el.getAttribute('data-anim'));
+        r.onload = function () {
+          var svg = r.status === 200 && new DOMParser().parseFromString(r.responseText, 'image/svg+xml').documentElement;
+          if (!svg || svg.nodeName !== 'svg') return;
+          svg = d.importNode(svg, true);
+          svg.setAttribute('aria-hidden', 'true');
+          svg.setAttribute('focusable', 'false');
+          el.appendChild(svg);
+          drawings.push(svg);
+          unit(svg);
+          ready(el, svg);
+        };
+        r.send();
+      });
+    }, { rootMargin: '100% 0px' });
+    // A cover loop waits for the page and for the cover itself, then fetches its pictures and starts when every one is ready.
+    function stack(el) {
+      var imgs = $$('img[data-src]', el), left = imgs.length, base = $('img', el);
+      function load() {
+        imgs.forEach(function (im) {
+          var done = function () { if (!--left) ready(el, el); };
+          im.style.visibility = 'hidden';
+          im.hidden = false;
+          im.onload = function () { im.onload = null; if (im.decode) im.decode().then(done, done); else done(); };
+          if (im.getAttribute('data-srcset')) im.srcset = im.getAttribute('data-srcset');
+          im.src = im.getAttribute('data-src');
+        });
+      }
+      if (base.complete && base.naturalWidth) load(); else base.addEventListener('load', load);
+    }
+    movers.forEach(function (el) {
+      eye.observe(el);
+      if (el.hasAttribute('data-anim')) near.observe(el);
+      else if (d.readyState === 'complete') stack(el);
+      else w.addEventListener('load', function () { stack(el); });
+    });
+    w.__masakraMovers = movers;   // lets a test set any picture to an exact second: el._line.show(t)
+  })();
+
   // ---------- reference: the story plays with sound on request ----------
   $$('[data-story]').forEach(function (s) {
     var v = $('video', s), b = $('button', s);
