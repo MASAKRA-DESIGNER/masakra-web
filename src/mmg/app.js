@@ -58,7 +58,8 @@ const dynTag=K=>/\{/.test(K[2]); // štítok s údajom (dni, dátum, mesiac) sa 
 const fillTag=K=>{s.tag=dynTag(K)?'':K[2];s.auto=true}; // Miro 16:22: aj štítok s dátumom je v poli; kým sa ho človek nedotkne (s.auto), dopĺňa sa sám, po úprave platí, čo napísal, vymazaný zmizne
 const autoTag=K=>s.auto&&dynTag(K); // štítok sa práve dopĺňa sám
 const tagText=K=>autoTag(K)?defTag(K):s.tag.trim();
-const GRID=[];for(let m=8*60;m<20*60;m+=30)GRID.push(pad(m/60|0)+':'+pad(m%60));
+const GRID=[];for(let m=8*60;m<20*60;m+=15) // po 15 minútach (Miro 28. 12., spätná väzba barberov); v mriežke je riadok = hodina
+  GRID.push(pad(m/60|0)+':'+pad(m%60));
 const cache={};
 const img=src=>cache[src]??=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 const kind=()=>KIND.find(k=>k[0]===s.kind)||KIND[0];
@@ -119,7 +120,7 @@ function ui(){
     const m=document.createElement('small');m.textContent=d.getDate()+'.';
     b.append(D[d.getDay()],m);b.onclick=()=>{s.day=k;changed()};return b}));
   const on=s.slots[s.day]||[],now=n.getHours()*60+n.getMinutes();
-  const all=[...new Set([...GRID,...on])].sort();
+  const all=[...GRID,...on.filter(t=>!GRID.includes(t))]; // vlastné časy (napr. 09:10) idú za mriežku, aby nerozhodili riadky po hodinách
   $('times').replaceChildren(...all.map(t=>{const b=document.createElement('button');
     b.type='button';b.dataset.k='t'+t;b.textContent=show(t);b.setAttribute('aria-pressed',on.includes(t));
     b.disabled=s.day===today&&mins(t)<=now&&!on.includes(t);b.onclick=()=>toggle(t);return b}));
