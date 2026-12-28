@@ -32,6 +32,7 @@ Web MASAKRA: statický web, ktorý sa skladá z jednoduchých textových súboro
 - Video daj do priečinka projektu (`.mp4`, H.264, bez zvuku, ideálne do 3 MB) a k nemu obrázok náhľadu (`.webp`).
 - `hero:` (video, poster, alt): film cez celú šírku hore na stránke projektu, nahrádza cover.
 - `brand:` (bg, fg): úvodný blok s názvom projektu vo farbe klienta.
+- Úvodný obrázok (`cover`) sa oreže do formátu `ratio` (predvolene `16-9`; k dispozícii sú `16-9`, `4-3`, `3-2`, `1-1`, `4-5`, `9-16`, `8-3`). Pri grafike s textom má `ratio` sedieť s pomerom strán súboru, inak sa časť odreže (SUMILASKA má obálku 1920 × 720, preto `8-3`).
 - V `gallery` môže byť položka `video:` + `poster:` (štvorcová slučka, hrá len keď je na obrazovke). Obrázky s `ratio: 1-1` alebo `4-5` sa orežú do rovnakého formátu, takže dvojice sedia. `span` (3 až 12) určuje šírku v mriežke.
 - `captions: true`: pod obrázkami v galérii sa ukáže ich popis.
 - `results:` (value, label): výsledky v číslach pod galériou. Len overené čísla.

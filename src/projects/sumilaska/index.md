@@ -14,7 +14,7 @@ summary: "Identity for a flower shop in Prešov: an angel and a rose in one mark
 cover:
   src: 01-cover-facebook.webp
   alt: Facebook cover
-  ratio: 16-9
+  ratio: 8-3
 gallery:
 - src: 05-tee.webp
   alt: T-shirt
