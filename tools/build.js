@@ -48,6 +48,8 @@ const nb = (s) => String(s ?? '')
 const t = (s) => esc(nb(s));
 // Headlines: a closing full stop is drawn as a square, the way the logo ends.
 const SQ = '<span class="sq" aria-hidden="true"></span>';
+// Short content hash of the stylesheet and script, added to their addresses so a new deploy is never mixed with cached old files.
+const VER = require('crypto').createHash('sha1').update(fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'css', 'main.css'))).update(fs.readFileSync(path.join(__dirname, '..', 'src', 'assets', 'js', 'main.js'))).digest('hex').slice(0, 8);
 const hl = (s) => { const x = String(s ?? ''); return x.endsWith('.') ? t(x.slice(0, -1)) + SQ : t(x); };
 function rmrf(p) { fs.rmSync(p, { recursive: true, force: true }); }
 function copyDir(from, to, filter = () => true) {
@@ -158,9 +160,9 @@ ${alternates}
 <link rel="icon" href="${root}assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${root}assets/icon-180.png">
 <link rel="preload" href="${root}assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${root}assets/css/main.css">
+<link rel="stylesheet" href="${root}assets/css/main.css?v=${VER}">
 <script>(function(h){h.className='js rv';setTimeout(function(){if(!window.__masakra)h.className='js'},3500)})(document.documentElement)</script>
-<script defer src="${root}assets/js/main.js"></script>${jsonld ? `\n<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}
+<script defer src="${root}assets/js/main.js?v=${VER}"></script>${jsonld ? `\n<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body class="${cls}">
 <a class="skip" href="#main">${esc(L.skip)}</a>`;
@@ -475,7 +477,7 @@ function notFound() {
 <meta name="robots" content="noindex">
 <script>document.write('<base href="'+(/\\.github\\.io$/.test(location.hostname)?'/'+location.pathname.split('/')[1]+'/':'/')+'">')</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/main.css?v=${VER}">
 </head>
 <body class="nf dark">
 <main class="wrap">
