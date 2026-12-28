@@ -39,13 +39,20 @@ function inlineLogo() {
 }
 const logo = inlineLogo();
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-// Typography: no one-letter word at the end of a line, numbers and their units stay together.
+// Typography: no one-letter word, lone digit or ampersand at the end of a line, numbers and their units stay together.
 const nb = (s) => String(s ?? '')
-  .replace(/(^|[\s(„“])([aikosuvzAIKOSUVZ]) (?=\S)/g, '$1$2\u00a0')
+  .replace(/(?<=^|[\s(„“])([aikosuvzAIKOSUVZ\d]) (?=\S)/g, '$1\u00a0')
+  .replace(/ & (?=\S)/g, ' &\u00a0')
   .replace(/\b([eE])-mail/g, '$1-\u2060mail')
   .replace(/(\d) (\d{3})(?!\d)/g, '$1\u00a0$2')
   .replace(/(\d) (€|%|rokov|strán|strana|hodiny|hodín|minút|s\b)/g, '$1\u00a0$2');
 const t = (s) => esc(nb(s));
+// A title followed by an arrow: the arrow never drops to a line of its own, it stays with the last word.
+const withArrow = (s) => {
+  const x = nb(s);
+  const i = Math.max(x.lastIndexOf(' '), x.lastIndexOf('\u00a0'));
+  return `${esc(x.slice(0, i + 1))}<span class="nw">${esc(x.slice(i + 1))}&nbsp;<span class="arr" aria-hidden="true">→</span></span>`;
+};
 // Headlines: a closing full stop is drawn as a square, the way the logo ends.
 const SQ = '<span class="sq" aria-hidden="true"></span>';
 // Short content hash of the stylesheet and script, added to their addresses so a new deploy is never mixed with cached old files.
@@ -256,7 +263,7 @@ ${tile(p, w.b, '')}
 </div>
 <div class="wall-bar">
 <h3 class="wall-name">${t(p.title)}</h3>
-<p class="wall-kicker">${t(w.kicker || p.industry || '')}${p.agency ? `<span class="wall-credit">${t(L.with)} ${t(p.agency)}</span>` : ''}</p>
+<p class="wall-kicker">${t(w.kicker || p.industry || '')}${p.agency ? `<span class="wall-credit">${t(`${L.with} ${p.agency}`)}</span>` : ''}</p>
 <span class="wall-go">${t(L.wallMore)} <span aria-hidden="true">→</span></span>
 </div>
 </a>`;
@@ -459,7 +466,7 @@ ${secs.map((s) => `<div class="cs-sec"><h2 class="lbl">${t(s.title)}</h2><div cl
 ${gallery ? `<section class="gallery">\n${gallery}\n</section>` : ''}
 ${results}
 ${quote}
-<a class="next" href="${next.slug}.html" data-tone><span class="wrap"><span class="lbl">${t(L.csNext)}</span><span class="next-t">${t(next.title)} <span class="arr" aria-hidden="true">→</span></span></span></a>
+<a class="next" href="${next.slug}.html" data-tone><span class="wrap"><span class="lbl">${t(L.csNext)}</span><span class="next-t">${withArrow(next.title)}</span></span></a>
 </main>
 ${contactAndFooter()}`;
 }

@@ -19,7 +19,7 @@
     "Fun rádio",
     "Rytmus"
   ],
-  "walls": ["drevotech", "rabsky", "mikolux", "aircomfort"],
+  "walls": ["drevotech", "rabsky", "nekonecno-1-flow", "mikolux", "aircomfort"],
   "identities": [
     { "slug": "inteldom", "name": "intelDom", "sk": "klimatizácie a tepelné čerpadlá", "en": "air conditioning and heat pumps" },
     { "slug": "klinika-oka", "name": "Klinika oka", "sk": "očná klinika", "en": "eye clinic" },
