@@ -28,7 +28,8 @@ button:disabled{opacity:.3;cursor:default}
 .days button{height:64px;line-height:1.2;font-size:15px;position:relative}
 .days small{display:block;font-size:17px;font-weight:400}
 .days .has::after{content:"";position:absolute;left:50%;bottom:5px;width:14px;height:3px;margin-left:-7px;background:var(--red)}
-.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
+.times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 6px} /* riadok = hodina, stĺpce :00 :15 :30 :45 */
+.times button{min-height:44px}.times button:nth-child(4n+1){font-weight:600}.times button:not(:nth-child(4n+1)):not([aria-pressed=true]){color:#c4c4c4}
 .add{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:6px;margin-top:12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
