@@ -17,6 +17,7 @@ Web MASAKRA: statický web, ktorý sa skladá z jednoduchých textových súboro
 - Úvod: nadpis `h1` v `texts.json` (každý riadok zvlášť). Showreel je v `src/assets/media` vo viacerých šírkach, `reel-1280.mp4`, `reel-1920.mp4`, `reel-2560.mp4` a `reel-3840.mp4`; stránka si vyberie najmenší, ktorý vyplní body daného displeja (na Macu s dvojnásobnou hustotou je to 2560 alebo 3840). Úvodný obrázok je `reel-poster.jpg` (2560 × 1440). Ďalšiu šírku stačí pridať ako `reel-<šírka>.mp4`.
 - Identity firiem: poradie je v `site.json` v zozname `walls`. Projekt musí mať v `index.md` blok `wall:` (big, a, b = tri obrázky, bg a fg = farby pásu, kicker = krátky popis).
 - Ďalšie identity: zoznam `identities` v `site.json`, obrázky `src/assets/media/id/<slug>-a.webp` (logo) a `-b.webp` (vzor), 960 × 540 px.
+- Logá z titulných strán logomanuálov (showreel, dlaždice `-a.webp`, úvodné obrázky identít) sú bez textu „LOGO MANUÁL“ pod logom a logo je v strede obrázka. Text sa odstraňuje vo vektorovom PDF, nie retušou.
 - Ďalšie projekty: všetky ostatné projekty podľa `order`. Náhľad je `thumb.webp` v priečinku projektu (800 × 600 px), inak cover.
 - Telefón sa ukáže v kontakte, keď sa doplní `phone` v `site.json`.
 - Formulár nič neposiela sám: poskladá text a otvorí e-mailový program návštevníka.
