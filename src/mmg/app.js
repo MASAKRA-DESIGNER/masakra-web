@@ -9,21 +9,21 @@ const MODE=document.documentElement.dataset.mode||'barber',HL=MODE==='hlavny',RO
 const FMT={story:{w:1080,h:1920,x:80,top:250,bot:250,head:112,big:112,tag:46,tbl:48,min:900},
            post:{w:1080,h:1350,x:80,top:80,bot:80,head:104,big:104,tag:42,tbl:44,min:640},
            reels:{w:1080,h:1920,x:80,top:285,bot:365,head:112,big:112,tag:46,tbl:48,min:900}}; // obálka Reels (hlavný účet): plátno story, ale obsah v strede 4:5 (y 285–1635), logo na spodnej hrane mriežky
-// id, názov v zozname, miesto (riadky), značka, fotka, výrez post [cx,cy,zoom], výrez story [cx,cy,zoom], hlavy vo fotke [hore,dole]
+// id, názov v zozname, adresa na grafiku (mesto – miesto, zdroj mmgbarbers.sk/kontakt 28. 12.), značka, fotka, výrez post [cx,cy,zoom], výrez story [cx,cy,zoom], hlavy vo fotke [hore,dole]
 const LOC=[
-['freedom-ba','Freedom, Bratislava',['BRATISLAVA'],'FREEDOM','Freedom_Bratislava',[.47,.62,1],[.45,.7,1.15],[.33,.61]],
-['zilina','Freedom, Žilina Aupark',['AUPARK','ŽILINA'],'FREEDOM','Freedom_Zilina-Aupark',[.55,.5,1],[.55,.5,1],[.26,.56]],
-['bbeuropa','Freedom, Banská Bystrica Europa',['EUROPA SHOPPING CENTER','BANSKÁ BYSTRICA'],'FREEDOM','Freedom_BanskaBystrica-Europa',[.5,.487,1],[.62,.5,1],[.1,.57]],
-['samorin','Freedom, Šamorín',['ŠAMORÍN'],'FREEDOM','Freedom_Samorin',[.5,.5,1],[.5,.5,1],[.29,.58]],
-['trnava','Freedom, Trnava City Aréna',['CITY ARÉNA','TRNAVA'],'FREEDOM','Freedom_Trnava-CityArena',[.5,.42,1],[.45,.5,1],[.3,.51]],
-['peschi','Peschi, Nitra',['NITRA'],'PESCHI','Peschi_Nitra',[.5,.6,1],[.5,1,1.05],[.32,.64]],
-['padro','Padro, Banská Bystrica',['PARKOVACÍ DOM','BANSKÁ BYSTRICA'],'PADRO','Padro_BanskaBystrica',[.65,.55,1.3],[.67,.55,1.3],[.4,.55]],
-['johnny',"Johnny's, Malacky",['MALACKY'],"JOHNNY'S",'Johnnys_Malacky',[.5,.6,1],[.5,.5,1],[.3,.58]],
-['jofre',"Jofre's, Senica",['SENICA'],"JOFRE'S",'Jofres_Senica',[.5,.38,1],[.5,.5,1],[.16,.51]],
-['ronald','Ronald, Bratislava',['BRATISLAVA'],'RONALD','Ronald_Bratislava',[.5,.65,1],[.45,1,1.1],[.27,.56]],
-['toscano','Toscano, Bratislava',['BRATISLAVA'],'TOSCANO','Toscano_Bratislava',[.52,1,1.15],[.51,1,1.35],[.33,.73]],
-['fresh','Fresh, Bratislava',['BRATISLAVA'],'FRESH','Fresh_Bratislava',[.5,.65,1],[.6,1,1.15],[.37,.66]],
-['gringo','Gringo, Bratislava',['BRATISLAVA'],'GRINGO','Gringo_Bratislava',[.5,.4,1],[.52,.5,1],[.25,.49]]];
+['freedom-ba',"Freedom, Bratislava – Námestie 1. mája 2","Bratislava – Námestie 1. mája 2",'FREEDOM','Freedom_Bratislava',[.47,.62,1],[.45,.7,1.15],[.33,.61]],
+['zilina',"Freedom, Žilina – Aupark","Žilina – Aupark",'FREEDOM','Freedom_Zilina-Aupark',[.55,.5,1],[.55,.5,1],[.26,.56]],
+['bbeuropa',"Freedom, Banská Bystrica – Europa","Banská Bystrica – Europa",'FREEDOM','Freedom_BanskaBystrica-Europa',[.5,.487,1],[.62,.5,1],[.1,.57]],
+['samorin',"Freedom, Šamorín – Kováčska 21","Šamorín – Kováčska 21",'FREEDOM','Freedom_Samorin',[.5,.5,1],[.5,.5,1],[.29,.58]],
+['trnava',"Freedom, Trnava – City Arena","Trnava – City Arena",'FREEDOM','Freedom_Trnava-CityArena',[.5,.42,1],[.45,.5,1],[.3,.51]],
+['peschi',"Peschi, Nitra – Štefánikova trieda 65","Nitra – Štefánikova trieda 65",'PESCHI','Peschi_Nitra',[.5,.6,1],[.5,1,1.05],[.32,.64]],
+['padro',"Padro, Banská Bystrica – Parkovací dom","Banská Bystrica – Parkovací dom",'PADRO','Padro_BanskaBystrica',[.65,.55,1.3],[.67,.55,1.3],[.4,.55]],
+['johnny',"Johnny's, Malacky – Javorová 2","Malacky – Javorová 2","JOHNNY'S",'Johnnys_Malacky',[.5,.6,1],[.5,.5,1],[.3,.58]],
+['jofre',"Jofre's, Senica – Robotnícka 64","Senica – Robotnícka 64","JOFRE'S",'Jofres_Senica',[.5,.38,1],[.5,.5,1],[.16,.51]],
+['ronald',"Ronald, Bratislava – Zuzany Chalupovej 14","Bratislava – Zuzany Chalupovej 14",'RONALD','Ronald_Bratislava',[.5,.65,1],[.45,1,1.1],[.27,.56]],
+['toscano',"Toscano, Bratislava – Laurinská 8","Bratislava – Laurinská 8",'TOSCANO','Toscano_Bratislava',[.52,1,1.15],[.51,1,1.35],[.33,.73]],
+['fresh',"Fresh, Bratislava – Rožňavská 1/B","Bratislava – Rožňavská 1/B",'FRESH','Fresh_Bratislava',[.5,.65,1],[.6,1,1.15],[.37,.66]],
+['gringo',"Gringo, Bratislava – Vajnorská 46","Bratislava – Vajnorská 46",'GRINGO','Gringo_Bratislava',[.5,.4,1],[.52,.5,1],[.25,.49]]];
 // druhy oznamov: id, názov, predvolený červený tag (údaj), 1. riadok nadpisu (rez 800), 2. riadok (rez 300), má tabuľku termínov, len dnešok
 const MON=['JANUÁR','FEBRUÁR','MAREC','APRÍL','MÁJ','JÚN','JÚL','AUGUST','SEPTEMBER','OKTÓBER','NOVEMBER','DECEMBER'];
 const KIND_B=[
@@ -51,7 +51,7 @@ const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const show=t=>t, // vždy HH:MM s dvojbodkou (Miro 23. 12.)
 mins=t=>+t.slice(0,2)*60+ +t.slice(3);
 const NB='\u00a0';
-let s={loc:'',bg:'black',blur:false,cta:{},pp:{a:{z:100,x:50,y:30},b:{z:100,x:50,y:30}},fmt:'story',kind:'terminy',src:'shop',own:{z:100,x:50,y:35},alpha:false,auto:true,tag:'',l1:'',l2:'',txt:'',day:iso(new Date()),slots:{}};
+let s={loc:'',bg:'black',blur:false,cta:{},pp:{a:{z:100,x:50,y:30},b:{z:100,x:50,y:30}},fmt:'story',kind:'terminy',src:'shop',own:{z:100,x:50,y:35},alpha:false,auto:true,adrOn:false,tag:'',l1:'',l2:'',txt:'',day:iso(new Date()),slots:{}};
 let ownPhoto=null;const pp={a:null,b:null}; // fotky Pred a Po (len v pamäti)
 let hint=''; // krátka poznámka pod náhľadom po automatickej zmene (napr. trhliny pri príspevku)
 const dynTag=K=>/\{/.test(K[2]); // štítok s údajom (dni, dátum, mesiac) sa dopĺňa sám; ostatné sa predvyplnia a dajú sa vymazať
@@ -65,7 +65,7 @@ const img=src=>cache[src]??=new Promise((ok,no)=>{const i=new Image();i.onload=(
 const kind=()=>KIND.find(k=>k[0]===s.kind)||KIND[0];
 
 function load(o){
-  if(o&&typeof o==='object'){if(o.pp&&typeof o.pp==='object')for(const k of['a','b'])if(o.pp[k]&&typeof o.pp[k]==='object')for(const q of['z','x','y'])if(typeof o.pp[k][q]==='number')s.pp[k][q]=o.pp[k][q];if(typeof o.blur==='boolean')s.blur=o.blur;s.auto=typeof o.auto==='boolean'?o.auto:null;if(o.cta&&typeof o.cta==='object')s.cta=Object.fromEntries(Object.entries(o.cta).filter(([k,v])=>typeof v==='boolean'));for(const k of['loc','bg','fmt','day','kind','src','tag','l1','l2','txt'])if(typeof o[k]==='string')s[k]=o[k];
+  if(o&&typeof o==='object'){if(o.pp&&typeof o.pp==='object')for(const k of['a','b'])if(o.pp[k]&&typeof o.pp[k]==='object')for(const q of['z','x','y'])if(typeof o.pp[k][q]==='number')s.pp[k][q]=o.pp[k][q];if(typeof o.blur==='boolean')s.blur=o.blur;if(typeof o.adrOn==='boolean')s.adrOn=o.adrOn;s.auto=typeof o.auto==='boolean'?o.auto:null;if(o.cta&&typeof o.cta==='object')s.cta=Object.fromEntries(Object.entries(o.cta).filter(([k,v])=>typeof v==='boolean'));for(const k of['loc','bg','fmt','day','kind','src','tag','l1','l2','txt'])if(typeof o[k]==='string')s[k]=o[k];
     if(typeof o.pos==='number')s.own.y=o.pos; // staršie uložené nastavenie: len posun hore/dole
     if(o.own&&typeof o.own==='object')for(const q of['z','x','y'])if(typeof o.own[q]==='number')s.own[q]=o.own[q];if(typeof o.alpha==='boolean')s.alpha=o.alpha;if(o.slots&&typeof o.slots==='object')s.slots=o.slots}
   const t=iso(new Date());
@@ -98,6 +98,7 @@ function ui(){
   $('ctabox').classList.toggle('off',s.fmt!=='story');$('cta').disabled=s.fmt!=='story';$('cta').checked=wantCta(K);
   const F=FMT[s.fmt];
   $('fotobox').hidden=PP;$('ppbox').hidden=!PP;$('tag').hidden=false;for(const k of['a','b']){$('pz'+k).value=s.pp[k].z;$('px'+k).value=s.pp[k].x;$('py'+k).value=s.pp[k].y;slackUi('px'+k,'py'+k,pp[k],s.pp[k],F.w/2,F.h)}
+  if($('adr')){$('adr').checked=s.adrOn;$('adrt').textContent=(LOC.find(l=>l[0]===s.loc)||[])[2]||'mesto a miesto'}
   $('loc').value=s.loc;$('kind').value=s.kind;hid('locbox',HL&&s.src!=='shop'); // hlavný účet: prevádzka je len zdroj fotky
   for(const b of $('src').children)b.setAttribute('aria-pressed',b.dataset.s===s.src);
   // trhliny (Miro 23. 12. 16:13): len v story, aby nešli do feedu ani do obálky Reels; pri inom formáte sa vráti čierna a človek sa to dozvie
@@ -145,11 +146,11 @@ function wrap(x,text,maxW){const out=[];for(const para of text.split('\n')){let 
 function defTag(K){const L=LOC.find(l=>l[0]===s.loc),n=new Date(),today=iso(n);
   const days=Object.keys(s.slots).filter(k=>k>=today).sort(),dm=k=>{const d=parse(k);return d.getDate()+'.'+NB+(d.getMonth()+1)+'.'};
   const dni=!days.length?'':days.length===1?D[parse(days[0]).getDay()].toUpperCase()+NB+dm(days[0]):dm(days[0])+NB+'–'+NB+dm(days[days.length-1]);
-  return K[2].replace('{dni}',dni).replace('{dnes}',D[n.getDay()].toUpperCase()+NB+dm(today)).replace('{mesto}',L?L[2][L[2].length-1]:'').replace('{mesiac}',MON[n.getMonth()]).trim()}
+  return K[2].replace('{dni}',dni).replace('{dnes}',D[n.getDay()].toUpperCase()+NB+dm(today)).replace('{mesiac}',MON[n.getMonth()]).trim()}
 let job=0;
 
 // Pred a Po (podľa šablóny): dve fotky vedľa seba, biela deliaca linka 4 px, červené tagy PRED / PO hore, logo dole; každá fotka má vlastné priblíženie a posun
-function drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm){
+function drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm,adrFn){
   const H=F.h,hw=F.w/2,bottom=H-F.bot,ts=F.tag,tcap=ts*.72,tagH=2*tcap;
   const CTA=CEN&&wantCta(K)?'TU VLOŽ ODKAZ':'',ctaW=540,ctaH=CTA?112:0;
   [['a',0],['b',hw]].forEach(([k,x0])=>{const ph=pp[k],o=s.pp[k];
@@ -170,14 +171,19 @@ function drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm){
   if(CTA){const y=bottom-logoH-72-ctaH;x.save();x.globalAlpha=.5;x.strokeStyle=STYLE.ink;x.lineWidth=3;x.setLineDash([16,12]);x.beginPath();x.roundRect(cxm-ctaW/2+1.5,y+1.5,ctaW-3,ctaH-3,32);x.stroke();x.fillStyle=STYLE.ink;capText(x,CTA,cxm,y+ctaH/2,600,34,'center');x.restore()}
   // logo dole na stred v oboch formátoch
   if(logo)x.drawImage(logo,cxm-LW/2,bottom-logoH,LW,logoH);else if(mono){const mh=104,mw=mh*mono.width/mono.height;x.drawImage(mono,cxm-mw/2,bottom-mh,mw,mh)}
+  adrFn();
   const v=$('c');v.dataset.blur='';v.dataset.alpha='';v.width=F.w;v.height=H;v.getContext('2d').drawImage(c,0,0);
   const need=!pp.a||!pp.b;$('msg').textContent=hint;
   const needLoc=!L&&!HL; // hlavný účet: logo je monogram, prevádzka netreba
   $('go').textContent=needLoc?'Vyber prevádzku':need?'Nahraj obe fotky':'Vytvoriť obrázok';$('go').disabled=needLoc||need;
   return{c,L,K};
 }
+const ADR={px:36,gap:26}; // na telefóne okolo 13 px, aby sa dala prečítať bez priblíženia
+function drawAdr(x,F0,t,cen){if(!t)return;x.font=font(400,ADR.px);x.textAlign=cen?'center':'left';x.textBaseline='alphabetic';x.fillStyle=STYLE.ink;x.fillText(t,cen?F0.w/2:F0.x,F0.h-F0.bot)}
 async function draw(){
-  const id=++job,F=FMT[s.fmt],L=LOC.find(l=>l[0]===s.loc),K=kind();
+  const id=++job,L=LOC.find(l=>l[0]===s.loc),K=kind();
+  // adresa prevádzky pod logom (28. 12., predvolene vypnutá, kým MMG nepotvrdí, že ju chce aj na grafike): stojí na hrane zóny, logo a všetko nad ním sa posunie vyššie
+  const adr=!HL&&L&&s.adrOn?L[2]:'',F0=FMT[s.fmt],F=adr?{...F0,bot:F0.bot+ADR.gap+ADR.px*.72}:F0;
   const today=iso(new Date());
   let rows=K[5]?Object.keys(s.slots).filter(k=>k>=today&&(!K[6]||k===today)).sort().map(k=>{const d=parse(k);return{label:K[6]?'':D[d.getDay()]+NB+d.getDate()+'.'+NB+(d.getMonth()+1)+'.',t:s.slots[k].map(show)}}):[];
   const count=rows.reduce((a,r)=>a+r.t.length,0);
@@ -198,7 +204,7 @@ async function draw(){
   const CTA=CEN&&wantCta(K)?'TU VLOŽ ODKAZ':'',ctaPx=34,ctaW=540,ctaH=CTA?112:0,gCta=CTA?64:0;
   if(id!==job)return;
   if(!ALPHA){x.fillStyle=STYLE.bg;x.fillRect(0,0,F.w,F.h)}
-  if(K[0]==='predpo')return drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm);
+  if(K[0]==='predpo')return drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm,()=>drawAdr(x,F0,adr,true));
   // Mirov layout (23. 12.): všetko na ľavej osi. Červený tag s údajom, pod ním veľký nadpis Zalando Sans Expanded verzálky (1. riadok 800, 2. riadok 300), tabuľka časov, dole logo prevádzky. Bez hlavičky, mesta a mena.
   const tagT=tagText(K).toUpperCase(); // prázdny štítok = bez štítku; štítok s údajom sa dopĺňa sám, kým ho človek neupraví
   const ownHead=K[0]==='vlastny'||HL; // hlavný účet: nadpis každej šablóny sa dá prepísať
@@ -212,7 +218,7 @@ async function draw(){
   const n=Math.min(hs,Math.floor(hs*avail/(w1+hs*.3+w2)));if(n>=hs*.8){one=true;w1*=n/hs;w2*=n/hs;hs=n}}
   if(!one&&Math.max(w1,w2)>avail){const n=Math.floor(hs*avail/Math.max(w1,w2));w1*=n/hs;w2*=n/hs;hs=n}
   const ts=F.tag,tcap=ts*.72,tagH=tagT?tcap+2*tcap*.5:0,gTag=tagT?tagH*.6:0;
-  const headH=one?hs:(l1?hs:0)+(l2?hs:0),g1=rows.length||K[5]?40:0,g2=CTA?72:52;
+  const headH=one?hs:(l1?hs:0)+(l2?hs:0),g1=rows.length||K[5]?40:0,g2=CTA?72:adr?40:52;
   // bez nadpisu (oznam) je text hlavný obsah, preto väčší
   const tp=l1||l2?40:52,tlh=tp*1.35,tgap=l1||l2?hs*.45:0;
   x.font=font(400,tp);const txtLines=K[5]?[]:wrap(x,s.txt.trim(),avail); // bez náhradného textu: prázdne pole = nič na grafike
@@ -287,6 +293,7 @@ async function draw(){
   const lgx=CEN?cxm-LW/2:F.x;
   if(logo)x.drawImage(logo,lgx,bottom-logoH,LW,logoH);
   else if(mono){const mh=104,mw=mh*mono.width/mono.height;x.drawImage(mono,CEN?cxm-mw/2:F.x,bottom-mh,mw,mh)}
+  drawAdr(x,F0,adr,CEN);
   const v=$('c');v.dataset.blur=blurred?'1':'';v.dataset.alpha=ALPHA?'1':'';v.width=F.w;v.height=F.h;v.getContext('2d').drawImage(c,0,0);
   const needSlots=K[5]&&!count,needLoc=!L&&(!HL||(s.src==='shop'&&!ALPHA)); // prázdne texty nebránia uloženiu (ostane pozadie a logo)
   $('msg').textContent=over?'Všetky časy sa nezmestia, na obrázku chýbajú posledné. Uber dni alebo časy.':blurred?'Pri toľkom texte sa barber a klient nezmestia nad nadpis, fotka je preto rozmazaná. Pomôže menej dní alebo formát story.':ALPHA?'Šachovnica je priehľadná plocha, tam bude vidieť video. Súbor ulož ako PNG, nie JPG.':hint;
@@ -385,6 +392,7 @@ addEventListener('hashchange',route);
 
 $('loc').append(new Option('Vyber prevádzku',''),...LOC.map(l=>new Option(l[1],l[0])));
 $('kind').append(...KIND.map(k=>new Option(k[1],k[0])));
+if($('adr'))$('adr').onchange=e=>{s.adrOn=e.target.checked;changed()};
 $('loc').onchange=e=>{s.loc=e.target.value;changed()};
 $('kind').onchange=e=>{s.kind=e.target.value;if(HL)applyKind();else fillTag(kind());changed()};
 $('tag').oninput=e=>{s.tag=e.target.value;s.auto=false;changed()};$('l1').oninput=e=>{s.l1=e.target.value;changed()};$('l2').oninput=e=>{s.l2=e.target.value;changed()};
