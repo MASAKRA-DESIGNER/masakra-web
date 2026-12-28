@@ -180,11 +180,12 @@ function drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm,adrFn){
 }
 // jeden riadok „Mesto, miesto“, sivá, aby sa nebila s logom (Miro 28. 12.); 22 px je Mirova výnimka z minima 28 px
 const ADR={px:22,gap:19};
-function drawAdr(x,F0,t,cen){if(!t)return;x.font=font(400,ADR.px);x.textAlign=cen?'center':'left';x.textBaseline='alphabetic';x.fillStyle='#a6a6a6';x.fillText(t,cen?F0.w/2:F0.x,F0.h-F0.bot)}
+// story a Pred a Po: na stred pod logom, na hrane zóny. príspevok (Miro 28. 12.): vpravo na okraji zóny, v línii s logom, ktoré ostáva vľavo dole
+function drawAdr(x,F0,t,cen,up=0){if(!t)return;x.font=font(400,ADR.px);x.textAlign=cen?'center':'right';x.textBaseline='alphabetic';x.fillStyle='#a6a6a6';x.fillText(t,cen?F0.w/2:F0.w-F0.x,F0.h-F0.bot-up)}
 async function draw(){
   const id=++job,L=LOC.find(l=>l[0]===s.loc),K=kind();
   // adresa prevádzky pod logom (28. 12., MMG ju chce vždy, preto bez vypínača): stojí na hrane zóny, logo a všetko nad ním sa posunie vyššie
-  const adr=!HL&&L?L[2]:'',F0=FMT[s.fmt],F=adr?{...F0,bot:F0.bot+ADR.gap+ADR.px*.72}:F0;
+  const adr=!HL&&L?L[2]:'',F0=FMT[s.fmt],F=adr&&(s.fmt!=='post'||K[0]==='predpo')?{...F0,bot:F0.bot+ADR.gap+ADR.px*.72}:F0;
   const today=iso(new Date());
   let rows=K[5]?Object.keys(s.slots).filter(k=>k>=today&&(!K[6]||k===today)).sort().map(k=>{const d=parse(k);return{label:K[6]?'':D[d.getDay()]+NB+d.getDate()+'.'+NB+(d.getMonth()+1)+'.',t:s.slots[k].map(show)}}):[];
   const count=rows.reduce((a,r)=>a+r.t.length,0);
@@ -219,7 +220,7 @@ async function draw(){
   const n=Math.min(hs,Math.floor(hs*avail/(w1+hs*.3+w2)));if(n>=hs*.8){one=true;w1*=n/hs;w2*=n/hs;hs=n}}
   if(!one&&Math.max(w1,w2)>avail){const n=Math.floor(hs*avail/Math.max(w1,w2));w1*=n/hs;w2*=n/hs;hs=n}
   const ts=F.tag,tcap=ts*.72,tagH=tagT?tcap+2*tcap*.5:0,gTag=tagT?tagH*.6:0;
-  let headH=one?hs:(l1?hs:0)+(l2?hs:0),g1=rows.length||K[5]?40:0,g2=CTA?72:adr?40:52;
+  let headH=one?hs:(l1?hs:0)+(l2?hs:0),g1=rows.length||K[5]?40:0,g2=CTA?72:adr&&CEN?40:52;
   // bez nadpisu (oznam) je text hlavný obsah, preto väčší
   const tp=l1||l2?40:52,tlh=tp*1.35,tgap=l1||l2?hs*.45:0;
   x.font=font(400,tp);const txtLines=K[5]?[]:wrap(x,s.txt.trim(),avail); // bez náhradného textu: prázdne pole = nič na grafike
@@ -302,7 +303,7 @@ async function draw(){
   const lgx=CEN?cxm-LW/2:F.x;
   if(logo)x.drawImage(logo,lgx,bottom-logoH,LW,logoH);
   else if(mono){const mh=104,mw=mh*mono.width/mono.height;x.drawImage(mono,CEN?cxm-mw/2:F.x,bottom-mh,mw,mh)}
-  drawAdr(x,F0,adr,CEN);
+  drawAdr(x,F0,adr,CEN,CEN?0:logoH/2-ADR.px*.36); // v príspevku stred verzálok na strede loga
   const v=$('c');v.dataset.blur=blurred?'1':'';v.dataset.alpha=ALPHA?'1':'';v.width=F.w;v.height=F.h;v.getContext('2d').drawImage(c,0,0);
   const needSlots=K[5]&&!count,needLoc=!L&&(!HL||(s.src==='shop'&&!ALPHA)); // prázdne texty nebránia uloženiu (ostane pozadie a logo)
   $('msg').textContent=over?'Všetky časy sa nezmestia, na obrázku chýbajú posledné. Uber dni alebo časy.':blurred?'Pri toľkom texte sa barber a klient nezmestia nad nadpis, fotka je preto rozmazaná. Pomôže menej dní alebo formát story.':ALPHA?'Šachovnica je priehľadná plocha, tam bude vidieť video. Súbor ulož ako PNG, nie JPG.':hint;
