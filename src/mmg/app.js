@@ -178,8 +178,8 @@ function drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm,adrFn){
   $('go').textContent=needLoc?'Vyber prevádzku':need?'Nahraj obe fotky':'Vytvoriť obrázok';$('go').disabled=needLoc||need;
   return{c,L,K};
 }
-// jeden riadok „Mesto, miesto“, sivá, aby sa nebila s logom (Miro 28. 12.); 28 px je najmenší text podľa manuálu
-const ADR={px:28,gap:22};
+// jeden riadok „Mesto, miesto“, sivá, aby sa nebila s logom (Miro 28. 12.); 22 px je Mirova výnimka z minima 28 px
+const ADR={px:22,gap:19};
 function drawAdr(x,F0,t,cen){if(!t)return;x.font=font(400,ADR.px);x.textAlign=cen?'center':'left';x.textBaseline='alphabetic';x.fillStyle='#a6a6a6';x.fillText(t,cen?F0.w/2:F0.x,F0.h-F0.bot)}
 async function draw(){
   const id=++job,L=LOC.find(l=>l[0]===s.loc),K=kind();
