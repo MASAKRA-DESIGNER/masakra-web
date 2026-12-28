@@ -1,111 +1,253 @@
-// MASAKRA — small progressive enhancements. The site works without this file.
+/* MASAKRA — site behaviour. Everything here is an enhancement: the pages work without it. */
 (function () {
-  document.documentElement.classList.remove('no-js');
+  'use strict';
+  var d = document, w = window, html = d.documentElement;
+  w.__masakra = 1;   // tells the inline head script that this file arrived
+  var reduce = !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var $ = function (s, c) { return (c || d).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); };
+  var clamp = function (x, a, b) { return x < a ? a : x > b ? b : x; };
+  var ease = function (x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  var tryPlay = function (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
 
-  // Live clocks (For agencies section)
-  var clocks = document.querySelectorAll('[data-tz]');
-  function tick() {
-    clocks.forEach(function (el) {
-      try {
-        var parts = new Intl.DateTimeFormat('en-GB', {
-          timeZone: el.getAttribute('data-tz'), hour: '2-digit', minute: '2-digit', hour12: false
-        }).formatToParts(new Date());
-        var h = parts.find(function (p) { return p.type === 'hour'; }).value;
-        var m = parts.find(function (p) { return p.type === 'minute'; }).value;
-        el.querySelector('.h').textContent = h;
-        el.querySelector('.m').textContent = m;
-      } catch (e) { /* keep placeholder */ }
-    });
+  // One scroll/resize listener; every feature adds a job that runs at most once per frame.
+  var jobs = [], queued = false;
+  function frame() { queued = false; for (var i = 0; i < jobs.length; i++) jobs[i](); }
+  function request() { if (!queued) { queued = true; w.requestAnimationFrame(frame); } }
+  w.addEventListener('scroll', request, { passive: true });
+  w.addEventListener('resize', request);
+  w.addEventListener('load', request);
+
+  // ---------- header takes the colours of the section under it ----------
+  var hdr = $('[data-hdr]');
+  var tones = $$('[data-tone]');
+  var toneNow;
+  function luminance(rgb) {
+    var m = (rgb || '').match(/[\d.]+/g);
+    if (!m || m.length < 3) return 1;
+    var c = m.slice(0, 3).map(function (v) { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   }
-  if (clocks.length) { tick(); setInterval(tick, 20000); }
-
-  // Video loops: load and play only while on screen; pause when scrolled away.
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var vids = document.querySelectorAll('.media.vid video[data-src]');
-  function load(v) { if (!v.src) { v.src = v.getAttribute('data-src'); } }
-  if (vids.length && 'IntersectionObserver' in window && !reduce) {
-    var vio = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        var v = e.target;
-        if (e.isIntersecting) { load(v); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
-        else if (v.src) { v.pause(); }
-      });
-    }, { rootMargin: '200px 0px', threshold: 0.01 });
-    vids.forEach(function (v) { vio.observe(v); });
+  function setTone() {
+    if (!hdr) return;
+    var y = hdr.offsetHeight / 2, el = null;
+    for (var i = 0; i < tones.length; i++) {
+      var r = tones[i].getBoundingClientRect();
+      if (r.top <= y && r.bottom > y) el = tones[i];
+    }
+    if (el === toneNow) return;
+    toneNow = el;
+    var s = hdr.style;
+    if (!el) { ['--h-bg', '--h-fg', '--h-sq', '--h-on'].forEach(function (k) { s.removeProperty(k); }); return; }
+    var cs = w.getComputedStyle(el), bg = cs.backgroundColor, fg = cs.color;
+    if (/rgba\(.*,\s*0\)$/.test(bg) || bg === 'transparent') bg = w.getComputedStyle(d.body).backgroundColor;
+    var dark = luminance(bg) < 0.3;
+    s.setProperty('--h-bg', bg);
+    s.setProperty('--h-fg', fg);
+    s.setProperty('--h-sq', dark ? 'var(--volt)' : fg);
+    s.setProperty('--h-on', dark ? 'var(--black)' : bg);
   }
-  var film = document.querySelector('.cs-film video');
-  if (film && reduce) { film.pause(); film.removeAttribute('autoplay'); }
+  jobs.push(setTone);
 
-  // Work cards: play the project's clip on hover (devices with a mouse).
-  if (!reduce && window.matchMedia && window.matchMedia('(hover: hover)').matches) {
-    document.querySelectorAll('.work-card').forEach(function (card) {
-      var v = card.querySelector('.hover-vid');
-      if (!v) return;
-      card.addEventListener('mouseenter', function () {
-        load(v); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
-        card.classList.add('playing');
-      });
-      card.addEventListener('mouseleave', function () { card.classList.remove('playing'); setTimeout(function () { if (!card.classList.contains('playing')) v.pause(); }, 450); });
+  // ---------- home: the reel opens from the square that ends the headline ----------
+  var open = $('[data-open]');
+  if (open) (function () {
+    var stage = $('.stage', open), hero = $('.hero', open), win = $('[data-win]', open), dot = $('[data-dot]', open);
+    var vid = $('video', win), toggle = $('[data-reel-toggle]', win);
+    var pinned = false, cut = false, rect = null, userPaused = reduce;
+    vid.removeAttribute('controls');
+    toggle.hidden = false;
+    function label() { toggle.textContent = vid.paused ? toggle.getAttribute('data-play') : toggle.getAttribute('data-pause'); }
+    function play() { if (!userPaused) tryPlay(vid); }
+    toggle.addEventListener('click', function () {
+      if (vid.paused) { userPaused = false; tryPlay(vid); } else { userPaused = true; vid.pause(); }
     });
+    vid.addEventListener('play', label);
+    vid.addEventListener('pause', label);
+    label();
+
+    function measure() {
+      var s = stage.getBoundingClientRect(), r = dot.getBoundingClientRect();
+      rect = { t: r.top - s.top, r: s.right - r.right, b: s.bottom - r.bottom, l: r.left - s.left };
+    }
+    function layout() {
+      // Pin only when motion is welcome and the whole hero fits on one screen.
+      var want = !reduce;
+      if (want) {
+        open.classList.add('pin');
+        if (hero.scrollHeight > hero.clientHeight + 2) want = false;
+      }
+      open.classList.toggle('pin', want);
+      pinned = want;
+      if (pinned) measure();
+      else { cut = false; win.classList.remove('is-cut'); if (hdr) hdr.classList.remove('is-off'); }
+      update();
+    }
+    function update() {
+      if (!pinned || !rect) return;
+      var o = open.getBoundingClientRect(), span = o.height - stage.offsetHeight;
+      var p = span > 0 ? clamp(-o.top / span, 0, 1) : 0;
+      var k = 1 - ease(clamp(p / 0.46, 0, 1));          // 1 = the square, 0 = the whole screen
+      var s = win.style;
+      s.setProperty('--t', (rect.t * k).toFixed(2) + 'px');
+      s.setProperty('--r', (rect.r * k).toFixed(2) + 'px');
+      s.setProperty('--b', (rect.b * k).toFixed(2) + 'px');
+      s.setProperty('--l', (rect.l * k).toFixed(2) + 'px');
+      var now = p >= 0.5;                                 // hard cut from the Volt plane to the reel
+      if (now !== cut) {
+        cut = now;
+        win.classList.toggle('is-cut', cut);
+        if (cut) { try { vid.currentTime = 0; } catch (e) { /* not loaded yet */ } play(); } else vid.pause();
+      }
+      if (cut) { if (o.bottom <= 0) vid.pause(); else if (vid.paused) play(); }
+      if (hdr) hdr.classList.toggle('is-off', p > 0.012 && o.bottom > hdr.offsetHeight);
+    }
+    // Not pinned (small screens, reduced motion): the reel is a plain block that plays while on screen.
+    if ('IntersectionObserver' in w) {
+      new IntersectionObserver(function (entries) {
+        if (pinned) return;
+        entries.forEach(function (x) { if (x.isIntersecting) play(); else vid.pause(); });
+      }, { threshold: 0.5 }).observe(win);
+    }
+    var timer;
+    w.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(layout, 140); });
+    w.addEventListener('load', function () { layout(); if (!reduce) { vid.preload = 'auto'; try { vid.load(); } catch (e) { /* ignore */ } } });
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(layout);
+    layout();
+    jobs.push(update);
+  })();
+
+  // ---------- images: the Volt plane closes into the corner when a block comes on screen ----------
+  var rv = $$('[data-rv]');
+  if (reduce || !('IntersectionObserver' in w)) rv.forEach(function (el) { el.classList.add('in'); });
+  else {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); seen.unobserve(x.target); } });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+    rv.forEach(function (el) { seen.observe(el); });
   }
 
-  // Header clock (Prešov)
-  var hc = document.querySelector('[data-hclock] .v');
-  function htick() { try { hc.textContent = 'Prešov ' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bratislava', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); } catch (e) {} }
-  if (hc) { htick(); setInterval(htick, 20000); }
-
-  // Work filter chips
-  var chips = [].slice.call(document.querySelectorAll('.chip'));
-  var wcards = [].slice.call(document.querySelectorAll('.work-grid .work-card'));
-  chips.forEach(function (c) {
-    c.addEventListener('click', function () {
-      chips.forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
-      var f = c.getAttribute('data-f');
-      wcards.forEach(function (card) { card.classList.remove('pending'); card.hidden = !(f === 'all' || (card.getAttribute('data-c') || '').split(' ').indexOf(f) > -1); });
-    });
-  });
-
-  // Custom cursor on work cards + image peek on services (mouse only)
-  var fine = window.matchMedia && window.matchMedia('(hover: hover)').matches;
-  var cur = document.querySelector('.cursor'), peek = document.querySelector('.peek');
-  if (fine && !reduce && (cur || peek)) {
-    window.addEventListener('mousemove', function (e) {
-      if (cur) { cur.style.setProperty('--x', e.clientX + 'px'); cur.style.setProperty('--y', e.clientY + 'px'); }
-      if (peek) { peek.style.setProperty('--x', (e.clientX + 28) + 'px'); peek.style.setProperty('--y', (e.clientY - 180) + 'px'); }
-    });
-    if (cur) wcards.forEach(function (card) {
-      card.addEventListener('mouseenter', function () { cur.classList.add('on'); });
-      card.addEventListener('mouseleave', function () { cur.classList.remove('on'); });
-    });
-    if (peek) {
-      var pimg = peek.querySelector('img');
-      document.querySelectorAll('.svc a').forEach(function (a) {
-        var src = a.getAttribute('data-img'); if (!src) return;
-        a.addEventListener('mouseenter', function () { pimg.src = src; peek.classList.add('on'); });
-        a.addEventListener('mouseleave', function () { peek.classList.remove('on'); });
-      });
+  // ---------- more identities: logo on one side, pattern on the other ----------
+  var ids = $('[data-ids]');
+  if (ids) {
+    var flips = $$('[data-flip]', ids);
+    var noHover = function () { return !!(w.matchMedia && w.matchMedia('(hover: none)').matches); };
+    flips.forEach(function (f) { f.addEventListener('click', function () { if (noHover()) f.classList.toggle('on'); }); });
+    if (!reduce && 'IntersectionObserver' in w) {
+      var wave = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        wave.disconnect();
+        // one pass: every tile shows its pattern and turns back, so people see there is a second side
+        flips.forEach(function (f, i) {
+          setTimeout(function () { f.classList.add('on'); }, 1100 + i * 110);
+          setTimeout(function () { f.classList.remove('on'); }, 1100 + flips.length * 110 + 900 + i * 110);
+        });
+      }, { threshold: 0.3 });
+      wave.observe(ids);
     }
   }
-  // Touch: play card loops while on screen
-  if (!fine && !reduce && 'IntersectionObserver' in window) {
-    var cio = new IntersectionObserver(function (es) {
-      es.forEach(function (en) { var v = en.target.querySelector('.hover-vid'); if (!v) return;
-        if (en.isIntersecting) { load(v); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); en.target.classList.add('playing'); } else { v.pause(); } });
-    }, { threshold: 0.5 });
-    wcards.forEach(function (c) { cio.observe(c); });
+
+  // ---------- project pages: clips load and play only while on screen ----------
+  var clips = $$('video[data-src]');
+  if (clips.length) {
+    if (reduce || !('IntersectionObserver' in w)) clips.forEach(function (v) { v.src = v.getAttribute('data-src'); v.controls = true; });
+    else {
+      var lazy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (x) {
+          var v = x.target;
+          if (x.isIntersecting) { if (!v.src) v.src = v.getAttribute('data-src'); tryPlay(v); } else if (v.src) v.pause();
+        });
+      }, { rootMargin: '200px 0px', threshold: 0.01 });
+      clips.forEach(function (v) { lazy.observe(v); });
+    }
+  }
+  if (reduce) $$('.cs-film video').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
+
+  // ---------- reference: the story plays with sound on request ----------
+  $$('[data-story]').forEach(function (s) {
+    var v = $('video', s), b = $('button', s);
+    function label() { b.textContent = v.paused ? b.getAttribute('data-play') : b.getAttribute('data-stop'); }
+    b.addEventListener('click', function () { if (v.paused) { v.muted = false; tryPlay(v); } else v.pause(); });
+    v.addEventListener('play', label);
+    v.addEventListener('pause', label);
+    v.addEventListener('ended', function () { v.load(); label(); });   // back to the poster
+  });
+
+  // ---------- contact: the sentence becomes an e-mail ----------
+  var form = $('[data-form]');
+  if (form) (function () {
+    var say = $('.say', form), msg = $('[data-msg]', form), low = $('[data-low]', form), budget = $('[data-budget]', form);
+    var to = form.getAttribute('data-to');
+    function sentence() {
+      var out = [];
+      (function walk(node) {
+        for (var c = node.firstChild; c; c = c.nextSibling) {
+          if (c.nodeType === 3) { out.push(c.nodeValue); continue; }
+          if (c.nodeType !== 1) continue;
+          if (c.hasAttribute('data-opt')) { var f = $('.fi', c); if (f && f.value.trim()) walk(c); continue; }
+          out.push(c.classList.contains('fi') ? c.value.trim() : c.textContent);
+        }
+      })(say);
+      return out.join('').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').replace(/ \./g, '.').replace(/([^.])\.\.(?!\.)/g, '$1.').trim();
+    }
+    function compose() {
+      var s = sentence(), hello = form.getAttribute('data-hello');
+      if (/,$/.test(hello) && html.lang === 'sk') s = s.charAt(0).toLowerCase() + s.slice(1);
+      var more = form.elements.more.value.trim();
+      return hello + '\n\n' + s + (more ? '\n\n' + more : '');
+    }
+    function tell(text, strong) {
+      msg.textContent = text + (strong ? ' ' : '');
+      if (strong) { var b = d.createElement('b'); b.textContent = strong; msg.appendChild(b); msg.appendChild(d.createTextNode('.')); }
+    }
+    function valid() {
+      var first = null;
+      ['name', 'contact'].forEach(function (n) {
+        var f = form.elements[n], bad = !f.value.trim();
+        f.classList.toggle('bad', bad);
+        if (bad && !first) first = f;
+      });
+      if (first) { tell(form.getAttribute('data-missing')); first.focus(); }
+      return !first;
+    }
+    if (budget) budget.addEventListener('change', function () { low.hidden = !/^1$/.test(String(budget.selectedIndex)); });
+    form.addEventListener('input', function (e) { if (e.target.classList) e.target.classList.remove('bad'); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!valid()) return;
+      var company = form.elements.company.value.trim();
+      var subject = form.getAttribute('data-subject') + (company ? ': ' + company : '');
+      w.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(compose().replace(/\n/g, '\r\n'));
+      tell(form.getAttribute('data-opened'), to);
+    });
+    $('[data-copy]', form).addEventListener('click', function () {
+      if (!valid()) return;
+      var text = compose(), done = function () { tell(form.getAttribute('data-copied'), to); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+      function fallback() {
+        var ta = d.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+        d.body.appendChild(ta); ta.select();
+        try { d.execCommand('copy'); done(); } catch (err) { tell(text); }
+        d.body.removeChild(ta);
+      }
+    });
+  })();
+
+  // ---------- footer: the plane closes into the square of the logo ----------
+  var close = $('[data-close]');
+  if (close && !reduce) {
+    var END = [79.9, 0.09, 2.45, 97.04];   // the logo's square inside the wordmark, as top/right/bottom/left insets in %
+    var keys = ['--ct', '--cr', '--cb', '--cl'];
+    close.classList.add('is-live');
+    jobs.push(function () {
+      var r = close.getBoundingClientRect(), vh = w.innerHeight;
+      var tail = html.scrollHeight - (w.pageYOffset + r.top);       // from the wordmark's top to the end of the page
+      var e = ease(clamp((vh - r.top) / (tail * 0.94), 0, 1));
+      for (var i = 0; i < 4; i++) close.style.setProperty(keys[i], (END[i] * e).toFixed(3) + '%');
+    });
   }
 
-  // Reveal on scroll: only elements below the first screen start hidden,
-  // so the page is complete at rest even without this script.
-  if (!('IntersectionObserver' in window)) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var vh = window.innerHeight;
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting) { e.target.classList.remove('pending'); io.unobserve(e.target); }
-    });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-  document.querySelectorAll('.reveal').forEach(function (el) {
-    if (el.getBoundingClientRect().top > vh) { el.classList.add('pending'); io.observe(el); }
-  });
+  request();
 })();

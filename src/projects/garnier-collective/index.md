@@ -1,5 +1,5 @@
 ---
-title: Garnier — Collective for the Planet
+title: "Garnier: Collective for the Planet"
 order: 2.5
 category: Event identity
 tag: Event · Sustainability
@@ -11,7 +11,7 @@ scope:
 - Invitations & print
 - Signage & plinths
 - Merch
-summary: A volunteer day in nature for influencers from Slovakia and Czechia — planting, mulching and building benches by day, a long table under the trees by night. One striped system carried two languages, two NGO partners and everything in between.
+summary: A volunteer day in nature for influencers from Slovakia and Czechia. Planting, mulching and building benches by day, a long table under the trees by night. One striped system carried two languages, two NGO partners and everything in between.
 featured: true
 cover:
   src: 01-cover.webp
@@ -20,13 +20,13 @@ cover:
 hero:
   video: v-hero.mp4
   poster: v-hero.webp
-  alt: Garnier Collective for the Planet — the day in Lozorno
+  alt: "Garnier Collective for the Planet: the day in Lozorno"
 brand:
   bg: '#4F872A'
   fg: '#FFFFFF'
 results:
 - value: '2'
-  label: editions — Slovakia and Czechia
+  label: "editions: Slovakia and Czechia"
 - value: '2'
   label: NGO partners, one system
 - value: 20+
@@ -131,7 +131,7 @@ filters:
 - identity
 ---
 ## Brief
-Garnier's Collective for the Planet brings influencers out of the studio and into nature. In August 2026 two editions took place at the Boutique Hotel Pri Mlyne in Lozorno — one for Slovakia with Nadácia Ekopolis, one for Czechia with Ukliďme Česko. Guests planted and mulched trees, cleared the meadow and built benches, then sat down to a long dinner under the trees.
+Garnier's Collective for the Planet brings influencers out of the studio and into nature. In August 2026 two editions took place at the Boutique Hotel Pri Mlyne in Lozorno: one for Slovakia with Nadácia Ekopolis, one for Czechia with Ukliďme Česko. Guests planted and mulched trees, cleared the meadow and built benches, then sat down to a long dinner under the trees.
 
 ## Idea
 One simple device: a green pinstripe frame around a white card. It reads as fresh and natural, works at A5 and at one and a half metres, and carries Garnier's global Collective for the Planet mark without competing with it. Language and partner change; the system stays.
@@ -143,4 +143,4 @@ One simple device: a green pinstripe frame around a white card. It reads as fres
 - Table cards and wayfinding for the dinner
 
 ## Credits
-Event system and every piece — designed and prepared for print by MASAKRA (Miroslav Švec). The Collective for the Planet mark and the Garnier G badge belong to Garnier. Event organised and produced by AMI Communications, Bratislava.
+Event system and every piece designed and prepared for print by MASAKRA (Miroslav Švec). The Collective for the Planet mark and the Garnier G badge belong to Garnier. Event organised and produced by AMI Communications, Bratislava.

@@ -12,16 +12,16 @@ scope:
 - Invitations & passes
 - Spaces & signage
 - Merch & games
-summary: Three days in Portorož for influencers from Slovakia, Czechia and Hungary — one name and one sunset gradient, carried across more than forty touchpoints from the save-the-date to the last dance.
+summary: Three days in Portorož for influencers from Slovakia, Czechia and Hungary. One name and one sunset gradient, carried across more than forty touchpoints from the save-the-date to the last dance.
 featured: true
 cover:
-  src: 01-cover.webp
+  src: p16.webp
   alt: L'Oréal Paris installation on the Portorož promenade
   video: v-mark.mp4
 hero:
   video: v-hero.mp4
   poster: v-hero.webp
-  alt: POV by L'Oréal — three days in Portorož
+  alt: "POV by L'Oréal: three days in Portorož"
 brand:
   bg: 'linear-gradient(115deg,#FF7A00 0%,#FF4D3A 45%,#E8287A 100%)'
   fg: '#FFFFFF'
@@ -40,7 +40,7 @@ gallery:
   span: 12
 - video: v-mark.mp4
   poster: v-mark.webp
-  alt: POV wordmark — sunset, night and day
+  alt: "POV wordmark: sunset, night and day"
   span: 6
 - src: c-save-the-date.webp
   alt: Save the date
@@ -82,7 +82,7 @@ gallery:
   span: 12
 - video: v-merch.mp4
   poster: v-merch.webp
-  alt: Merch — rings, beach balls, cans, bean bags, towels
+  alt: "Merch: rings, beach balls, cans, bean bags, towels"
   span: 6
 - src: p09.webp
   alt: Mixa lounge with bean bags
@@ -97,7 +97,7 @@ gallery:
   ratio: 4-5
   span: 6
 - src: p10.webp
-  alt: Olive farm — brand plinths
+  alt: "Olive farm: brand plinths"
   w: 2400
   h: 1599
   span: 12
@@ -123,17 +123,17 @@ filters:
 - event
 ---
 ## Brief
-L'Oréal invited influencers from Slovakia, Czechia and Hungary to the Grand Hotel Kempinski in Portorož, 9–11 September 2024. Seven brands, one trip — a boat, a beach club, an olive-farm dinner and a party. The event needed an identity of its own: strong enough to hold seven brand logos without becoming an eighth.
+L'Oréal invited influencers from Slovakia, Czechia and Hungary to the Grand Hotel Kempinski in Portorož, 9–11 September 2024. Seven brands, one trip: a boat, a beach club, an olive-farm dinner and a party. The event needed an identity of its own: strong enough to hold seven brand logos without becoming an eighth.
 
 ## Idea
-**POV — Point of View.** Every guest experiences the trip through their own lens and shares it. A heavy serif wordmark, a sunset gradient from orange to pink taken from the Adriatic evening, and a neon night version for the invitation and the party.
+**POV stands for Point of View.** Every guest experiences the trip through their own lens and shares it. A heavy serif wordmark, a sunset gradient from orange to pink taken from the Adriatic evening, and a neon night version for the invitation and the party.
 
 ## Work
 - Save the date, invitations in three languages, event passes, door hangers
 - Check-in, photo walls, beach gates, make-up and hair rooms, mirrors, product walls
 - Menus for the beach bar and the olive-farm dinner, the Glambot frame, microsite visuals
 - Towels, cans, pins, beach balls, inflatable rings, bean bags and pillows
-- Games — Dobble, Jenga, giant tic-tac-toe, a shooting range
+- Games: Dobble, Jenga, giant tic-tac-toe, a shooting range
 
 ## Credits
-Event identity, logo, colour system and every graphic on site — designed and prepared for print by MASAKRA (Miroslav Švec), keeping seven brands in one identity. Event organised and produced by AMI Communications, Bratislava.
+Event identity, logo, colour system and every graphic on site designed and prepared for print by MASAKRA (Miroslav Švec), keeping seven brands in one identity. Event organised and produced by AMI Communications, Bratislava.

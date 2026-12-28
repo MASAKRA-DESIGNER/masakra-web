@@ -2,44 +2,42 @@
   "name": "MASAKRA",
   "owner": "Miroslav Švec",
   "url": "https://www.masakra.sk",
-  "description": "MASAKRA — independent brand design & strategy studio of Miroslav Švec. Identity systems, packaging and merch for brands and agencies.",
   "email": "create@masakra.sk",
-  "location": "Prešov, Slovakia",
+  "phone": "",
   "instagram": "https://www.instagram.com/masakra.sk/",
   "facebook": "https://www.facebook.com/masakra.sk",
-  "status": "Taking on new projects",
-  "startingPrice": "[doplň: cena od, napr. $3,500]",
-  "quote": {
-    "text": "[doplň: citát klienta — jedna-dve vety o spolupráci, ideálne s výsledkom]",
-    "name": "[Meno]",
-    "role": "[Rola, firma]"
-  },
   "clients": [
     "L'Oréal Paris",
     "Lancôme",
+    "Garnier",
     "Hugo Boss",
     "Maybelline New York",
     "NYX Professional Makeup",
-    "Garnier",
     "La Roche-Posay",
     "Hell Energy",
     "Office Shoes",
+    "Fun rádio",
     "Rytmus"
   ],
+  "walls": ["drevotech", "rabsky", "mikolux", "aircomfort"],
+  "identities": [
+    { "slug": "inteldom", "name": "intelDom", "sk": "klimatizácie a tepelné čerpadlá", "en": "air conditioning and heat pumps" },
+    { "slug": "klinika-oka", "name": "Klinika oka", "sk": "očná klinika", "en": "eye clinic" },
+    { "slug": "mojak-clinic", "name": "Mojak Clinic", "sk": "zubná a očná klinika", "en": "dental and eye clinic" },
+    { "slug": "reco", "name": "Reco Medical Clinic", "sk": "fyzioterapia, Česko · s IS Agency", "en": "physiotherapy, Czechia · with IS Agency" },
+    { "slug": "lamax", "name": "LAMAX", "sk": "pracovné oblečenie", "en": "workwear" },
+    { "slug": "inspired-success", "name": "Inspired Success", "sk": "agentúra", "en": "agency" },
+    { "slug": "duplinski", "name": "duplinski", "sk": "interiérový dizajn", "en": "interior design" },
+    { "slug": "klaudias", "name": "Klaudia's", "sk": "hotel a reštaurácia", "en": "hotel and restaurant" }
+  ],
   "sk": {
-    "description": "MASAKRA — nezávislé štúdio brand dizajnu a stratégie Miroslava Švec. Vizuálne identity, packaging a merch pre značky aj agentúry.",
+    "description": "Miroslav Švec navrhuje značky firmám: stratégia, logo, vizuálna identita, manuál a podklady do tlače. Projekty od 2 000 €. Prešov, Slovensko.",
     "location": "Prešov, Slovensko",
-    "startingPrice": "[doplň: cena od, napr. 2 000 €]",
-    "quote": {
-      "text": "[doplň: citát klienta po slovensky]",
-      "name": "[Meno]",
-      "role": "[Rola, firma]"
-    }
+    "priceFrom": "2 000 €"
   },
-  "servicesImgs": [
-    "mikolux",
-    "pov-by-loreal",
-    "baba-yaga",
-    "helfest-2025"
-  ]
+  "en": {
+    "description": "Miroslav Švec designs brands for companies and agencies: strategy, logo, identity system, guidelines and print-ready files. Projects from €2,000. Prešov, Slovakia.",
+    "location": "Prešov, Slovakia",
+    "priceFrom": "€2,000"
+  }
 }

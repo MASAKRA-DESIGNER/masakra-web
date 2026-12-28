@@ -1,35 +1,43 @@
 # masakra.sk
 
-Portfólio MASAKRA — statický web, ktorý sa skladá z jednoduchých textových súborov.
+Web MASAKRA: statický web, ktorý sa skladá z jednoduchých textových súborov.
 
 ## Ako to funguje
-- `src/projects/<nazov>/index.md` — jeden projekt = jeden priečinok. Hore sú údaje (názov, klient, rok, rozsah, obrázky), dole text case study rozdelený nadpismi `## Nadpis`.
-- Fotky projektu sa dávajú do toho istého priečinka (ideálne `.webp`, šírka 2400 px).
-- `src/site.json` — kontakt, klienti v páse, cena „od“, citát klienta.
-- Po každom uložení na GitHub sa web sám zostaví a zverejní (GitHub Actions → GitHub Pages).
+- `src/projects/<nazov>/index.md`: jeden projekt = jeden priečinok. Hore sú údaje (názov, klient, rok, rozsah, obrázky), dole text rozdelený nadpismi `## Nadpis`.
+- Fotky projektu sa dávajú do toho istého priečinka (ideálne `.webp`, šírka 1920 až 2400 px).
+- `src/site.json`: kontakt, klienti v úvode, cena „od“, poradie identít na domovskej stránke.
+- `src/texts.json`: všetky texty webu (nadpis, ponuka, o mne, referencia, formulár), blok `sk` a blok `en`.
+- Po každom uložení do vetvy `main` sa web sám zostaví a zverejní (GitHub Actions, GitHub Pages).
 
 ## Jazyky
-- Angličtina je hlavná (masakra.sk/), slovenčina beží pod masakra.sk/sk/. Prepínač EN / SK je v hlavičke a vždy vedie na tú istú stránku v druhom jazyku.
-- Texty webu (menu, homepage, kontakt) sú v `src/texts.json` — blok `en` a blok `sk`.
-- Cena „od“ a citát klienta po slovensky sú v `src/site.json` v časti `sk`.
-- Slovenská verzia projektu je v `src/projects/<nazov>/index.sk.md`. Stačí v nej uviesť to, čo sa prekladá (category, tag, industry, scope, summary, cover.alt) a text pod čiarou. Obrázky a ostatné údaje sa berú z anglického `index.md`.
-- Ak projekt slovenský súbor nemá, na /sk/ sa ukáže anglický text (build to vypíše).
+- Slovenčina je hlavná (masakra.sk/), angličtina beží pod masakra.sk/en/. Prepínač SK / EN je v hlavičke a vždy vedie na tú istú stránku v druhom jazyku. Staré adresy `/sk/…` presmerujú na nové.
+- Anglický text projektu je v `index.md`, slovenský v `index.sk.md`. V slovenskom stačí uviesť to, čo sa prekladá (category, tag, industry, scope, summary, `alts` s popismi obrázkov) a text pod čiarou. Obrázky a ostatné údaje sa berú z `index.md`.
+
+## Domovská stránka
+- Úvod: nadpis `h1` v `texts.json` (každý riadok zvlášť), showreel `src/assets/media/reel.mp4` a náhľad `reel.jpg`.
+- Identity firiem: poradie je v `site.json` v zozname `walls`. Projekt musí mať v `index.md` blok `wall:` (big, a, b = tri obrázky, bg a fg = farby pásu, kicker = krátky popis).
+- Ďalšie identity: zoznam `identities` v `site.json`, obrázky `src/assets/media/id/<slug>-a.webp` (logo) a `-b.webp` (vzor), 960 × 540 px.
+- Ďalšie projekty: všetky ostatné projekty podľa `order`. Náhľad je `thumb.webp` v priečinku projektu (800 × 600 px), inak cover.
+- Telefón sa ukáže v kontakte, keď sa doplní `phone` v `site.json`.
+- Formulár nič neposiela sám: poskladá text a otvorí e-mailový program návštevníka.
+
+## Pravidlá vzhľadu
+- Jedno písmo (Space Grotesk), ostré rohy, čierna, papierová biela a Volt `#E0FF00`.
+- Bodka na konci nadpisu je štvorček ako v logu. Build ju vymení sám: stačí nadpis v `texts.json` ukončiť bodkou.
+- Pohyb vychádza zo štvorčeka Volt: úvod sa z neho otvára do showreelu, obrázky sa ním odkrývajú a pätička sa doň zatvára. Kto má v systéme vypnuté animácie, vidí web bez nich.
 
 ## Videá a animácie v projekte
 - Video daj do priečinka projektu (`.mp4`, H.264, bez zvuku, ideálne do 3 MB) a k nemu obrázok náhľadu (`.webp`).
-- `hero:` (video, poster, alt) — film cez celú šírku hore na stránke projektu, nahrádza cover.
-- `brand:` (bg, fg) — úvodný blok s názvom projektu vo farbe klienta.
-- V `gallery` môže byť položka `video:` + `poster:` (štvorcová slučka, hrá len keď je na obrazovke). Obrázky s `ratio: 1-1` alebo `4-5` sa orežú do rovnakého formátu, takže dvojice sedia.
-- `cover.video` — klip, ktorý sa na homepage pustí pri prejdení myšou po projekte.
-- `results:` (value, label) — výsledky v číslach pod galériou.
+- `hero:` (video, poster, alt): film cez celú šírku hore na stránke projektu, nahrádza cover.
+- `brand:` (bg, fg): úvodný blok s názvom projektu vo farbe klienta.
+- V `gallery` môže byť položka `video:` + `poster:` (štvorcová slučka, hrá len keď je na obrazovke). Obrázky s `ratio: 1-1` alebo `4-5` sa orežú do rovnakého formátu, takže dvojice sedia. `span` (3 až 12) určuje šírku v mriežke.
+- `captions: true`: pod obrázkami v galérii sa ukáže ich popis.
+- `results:` (value, label): výsledky v číslach pod galériou. Len overené čísla.
 
 ## Nový projekt
 1. Skopíruj priečinok niektorého projektu a premenuj ho (malé písmená, pomlčky).
 2. Uprav údaje a text v `index.md` (anglicky) a v `index.sk.md` (slovensky), pridaj fotky a doplň `src:` pri `cover` a v `gallery`.
-3. `featured: true` = projekt je vo veľkej mriežke na homepage (max. 4). Ostatné idú do zoznamu.
-4. `order:` určuje poradie. `draft: true` = projekt sa na živom webe neukáže.
-
-Text v hranatých zátvorkách `[doplň: …]` sa v náhľade zvýrazní, aby nič nezostalo zabudnuté.
+3. `order:` určuje poradie. `draft: true` = projekt sa na živom webe neukáže.
 
 ## Ukážka pre MMG Barbers
 Priečinok `src/mmg/` sa pri zostavení skopíruje bez zmeny na adresu `/mmg/`. Web naň nikde neodkazuje a nie je v sitemap. Keď ukážka splní účel, stačí priečinok zmazať.

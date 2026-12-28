@@ -1,5 +1,5 @@
 ---
-title: Scorpion — Patrik Záděra
+title: "Scorpion: Patrik Záděra"
 order: 9
 category: Fighter merch
 tag: Fight apparel
@@ -11,14 +11,14 @@ scope:
 - Typography
 - Monogram
 - Launch posts
-summary: Fighter merch built around one nickname — gothic type in scorpion yellow, a split face and a personal monogram. Approved without revisions.
+summary: "Fighter merch built around one nickname: gothic type in scorpion yellow, a split face and a personal monogram. Approved without revisions."
 cover:
   src: 01-cover-locker-room.webp
   alt: Tee in the locker room
   ratio: 4-5
 gallery:
 - src: 03-tee-front-back.webp
-  alt: Tee — front and back
+  alt: "Tee: front and back"
   w: 1999
   h: 1512
   span: 12
@@ -29,7 +29,7 @@ gallery:
   span: 6
   start: 4
 - src: 04-hoodie.webp
-  alt: Hoodie — front and back
+  alt: "Hoodie: front and back"
   w: 1999
   h: 1512
   span: 12
@@ -44,12 +44,12 @@ gallery:
   h: 2400
   span: 6
 - src: 07-new-drop-post.webp
-  alt: New drop — post
+  alt: "New drop: post"
   w: 1080
   h: 1350
   span: 6
 - src: 08-giveaway-post.webp
-  alt: Giveaway — post
+  alt: "Giveaway: post"
   w: 1080
   h: 1350
   span: 6
@@ -66,7 +66,7 @@ A split face: half Patrik, half Scorpion.
 A PZ badge with his birth year built into the mark.
 
 ## Details
-Spejbl Gym logo on the front. Launch posts for the drop and a signed-tee giveaway. [doplň: materiál, technológia potlače]
+Spejbl Gym logo on the front. Launch posts for the drop and a signed-tee giveaway.
 
 ## Outcome
 Approved without revisions.

@@ -11,11 +11,11 @@ scope:
 - Line-up campaign
 - Merch
 - Out-of-home
-summary: Festival identity for HELFEST in Prešov — one illustrated world carried from the main poster to billboards, merch and a full line-up campaign.
+summary: "Festival identity for HELFEST in Prešov: one illustrated world carried from the main poster to billboards, merch and a full line-up campaign."
 featured: true
 cover:
   src: 01-cover-billboard.webp
-  alt: HELFEST 2025 — billboard
+  alt: "HELFEST 2025: billboard"
   ratio: 4-3
 gallery:
 - src: 03-merch-tee.webp
@@ -30,37 +30,37 @@ gallery:
   span: 6
   start: 4
 - src: 04-lineup-cover.webp
-  alt: Line-up announcement — cover
+  alt: "Line-up announcement: cover"
   w: 1920
   h: 720
   span: 12
 - src: 05-story-medial-banana.webp
-  alt: Line-up story — Medial Banana
+  alt: "Line-up story: Medial Banana"
   w: 1080
   h: 1920
   span: 4
 - src: 06-story-gleb.webp
-  alt: Line-up story — Gleb
+  alt: "Line-up story: Gleb"
   w: 1080
   h: 1920
   span: 4
 - src: 07-story-balkan.webp
-  alt: Line-up story — Balkan Paradise Orchestra
+  alt: "Line-up story: Balkan Paradise Orchestra"
   w: 1080
   h: 1920
   span: 4
 - src: 08-story-fast-food-orchestra.webp
-  alt: Line-up story — Fast Food Orchestra
+  alt: "Line-up story: Fast Food Orchestra"
   w: 1080
   h: 1920
   span: 4
 - src: 09-story-koza-odrata.webp
-  alt: Line-up story — Koza odratá a jež
+  alt: "Line-up story: Koza odratá a jež"
   w: 1080
   h: 1920
   span: 4
 - src: 10-story-drsnosi.webp
-  alt: Line-up story — Show Drsňošov
+  alt: "Line-up story: Show Drsňošov"
   w: 1080
   h: 1920
   span: 4
@@ -76,8 +76,5 @@ A dense, hand-illustrated golden world on deep green. The illustration is the fr
 
 ## System
 - Main poster and full line-up
-- Announcement waves — one story per band, same frame, new photo
+- Announcement waves: one story per band, same frame, new photo
 - Facebook covers, billboard, merch T-shirt
-
-## Outcome
-[doplň: návštevnosť, predaj lístkov, reakcie]

@@ -4,47 +4,46 @@ order: 3
 category: Label identity · Key visuals · Merch
 tag: Music · Identity
 client: Rytmus · Nekonečno & 1 Flow Records · Bengoro
-year: '[doplň]'
 industry: Music
 scope:
 - Label identity
 - Key visuals & covers
 - Merch
 - Product
-summary: A long-running collaboration with Rytmus — the identity of his own label, key visuals for releases and films, arena posters and merch.
+summary: "A long-running collaboration with Rytmus: the identity of his own label, key visuals for releases and films, arena posters and merch."
 featured: true
 cover:
   src: 01-cover-new-era-kontrafakt.webp
-  alt: NEW ERA KONTRAFAKT — O2 arena poster
+  alt: "NEW ERA KONTRAFAKT: O2 arena poster"
   ratio: 4-3
 gallery:
 - src: 09-blacklist-title.webp
-  alt: BLACKLIST — title
+  alt: "BLACKLIST: title"
   w: 2400
   h: 1350
   span: 12
 - src: 02-na1flow-records-logo.webp
-  alt: Nekonečno & 1 Flow Records — logo
+  alt: "Nekonečno & 1 Flow Records: logo"
   w: 2263
   h: 2400
   span: 6
 - src: 05-bandita-key-visual.webp
-  alt: BANDITA — key visual
+  alt: "BANDITA: key visual"
   w: 1600
   h: 2400
   span: 6
 - src: 10-rytmus-energy-can.webp
-  alt: Rytmus energy drink — can
+  alt: "Rytmus energy drink: can"
   w: 2400
   h: 1920
   span: 12
 - src: 06-certo-single-cover.webp
-  alt: ČERTO — single cover
+  alt: "ČERTO: single cover"
   w: 2200
   h: 2200
   span: 6
 - src: 07-rodina-love-a-spev-cover.webp
-  alt: Rodina, love & spev — cover
+  alt: "Rodina, love & spev: cover"
   w: 2200
   h: 2200
   span: 6
@@ -54,22 +53,22 @@ gallery:
   h: 1340
   span: 12
 - src: 08-king-forever-poster.webp
-  alt: KING FOREVER — O2 Arena Praha poster
+  alt: "KING FOREVER: O2 Arena Praha poster"
   w: 1697
   h: 2400
   span: 6
 - src: 12-merch-bengoro-premium.webp
-  alt: Bengoro merch — premium tee
+  alt: "Bengoro merch: premium tee"
   w: 1200
   h: 1200
   span: 6
 - src: 13-merch-jezis.webp
-  alt: Bengoro merch — JEŽIŠ tee
+  alt: "Bengoro merch: JEŽIŠ tee"
   w: 1200
   h: 1200
   span: 6
 - src: 14-merch-most-wanted.webp
-  alt: Most Wanted — merch
+  alt: "Most Wanted: merch"
   w: 1524
   h: 2200
   span: 6
@@ -93,13 +92,10 @@ filters:
 Rytmus is one of the biggest names in Slovak and Czech hip-hop. The work covers his label, his releases and the products around them.
 
 ## Label
-**Nekonečno & 1 Flow Records** — infinity as constant growth, one as a single unmistakable signature. Minimal, timeless type built to outlast trends, used across releases, merch and digital.
+**Nekonečno & 1 Flow Records.** Infinity as constant growth, one as a single unmistakable signature. Minimal, timeless type built to outlast trends, used across releases, merch and digital.
 
 ## Key visuals
-Posters and covers for releases and projects — BANDITA (Bengoro Films), ČERTO, Rodina, love & spev, BLACKLIST, KING FOREVER at O2 Arena Prague and NEW ERA KONTRAFAKT at O2 arena.
+Posters and covers for releases and projects: BANDITA (Bengoro Films), ČERTO, Rodina, love & spev, BLACKLIST, KING FOREVER at O2 Arena Prague and NEW ERA KONTRAFAKT at O2 arena.
 
 ## Merch & product
 Bengoro merch collections, Most Wanted, and a Rytmus energy drink can.
-
-## Outcome
-[doplň: dosah, predaj merchu, vydania]

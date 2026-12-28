@@ -7,7 +7,7 @@ scope:
 - Typografia
 - Monogram
 - Launch príspevky
-summary: Merch zápasníka postavený na jednej prezývke — gotické písmo v škorpiónej žltej, rozdelená tvár a osobný monogram. Schválené bez úprav.
+summary: "Merch zápasníka postavený na jednej prezývke: gotické písmo v škorpiónej žltej, rozdelená tvár a osobný monogram. Schválené bez úprav."
 cover:
   alt: Tričko v šatni
 ---
@@ -21,7 +21,7 @@ Rozdelená tvár: napoly Patrik, napoly Scorpion.
 Odznak PZ s rokom narodenia zabudovaným do značky.
 
 ## Detaily
-Logo Spejbl Gym na prednej strane. Launch príspevky k dropu a súťaž o podpísané tričko. [doplň: materiál, technológia potlače]
+Logo Spejbl Gym na prednej strane. Launch príspevky k dropu a súťaž o podpísané tričko.
 
 ## Výsledok
 Schválené bez úprav.

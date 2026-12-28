@@ -3,27 +3,37 @@ category: Vizuálna identita
 tag: Identita · Energetika
 industry: Energetické riešenia
 scope:
-- Vizuálna identita
 - Logo
-- Systém vzorov
+- Vizuálna identita
+- Vzor
 - Tlač a uniformy
-summary: Identita pre energetickú firmu, ktorá pracuje so vzduchom, vodou a slnkom — celý systém nesie jedno vlnité M.
+summary: Identita pre firmu, ktorá montuje klimatizácie, čerpadlá a fotovoltiku. Vzduch, voda a slnko sú nakreslené ako jedna plynulá línia a tá nesie celý systém.
 cover:
-  alt: Vizitky
+  alt: Logo MIKOLUX na fialovom prechode
+wall:
+  kicker: Klimatizácie, čerpadlá, fotovoltika
+alts:
+- Prúdenie energie, vzduch, voda a slnko v jednej línii
+- Proporcie loga
+- Firemné farby
+- Vzor z opakovanej vlny
+- Vlna ako 3D objekt
+- Vlna ako sklo
+- Ukážka reklamy
+- Citylight
+- Auto, uniforma a montáž
+- Košeľa a šiltovka
 ---
 ## Kontext
-MIKOLUX inštaluje systémy pre vzduch, vodu a slnečnú energiu. Značka musela pôsobiť presne a spoľahlivo na autách, dokumentoch aj obrazovkách — bez vizuálneho hluku, typického pre tento sektor.
+MIKOLUX montuje klimatizácie, čerpadlá a fotovoltiku. Značka musela pôsobiť presne a spoľahlivo na autách, v dokumentoch aj na obrazovkách.
 
 ## Nápad
-Vzduch, voda a svetlo ako jeden súvislý tok. Technológia, ktorá ticho funguje v pozadí, presne ako má.
-
-## Logo
-Plynulé, vlnité **M** — iniciála a pohyb energie v jednom ťahu. Logotyp používa zaoblené tvary, ktoré nadväzujú na líniu symbolu.
+Prúdenie energie. Vzduch, voda a slnko sú nakreslené ako jedna súvislá línia, vlna, ktorá sa dá čítať aj ako písmeno M.
 
 ## Systém
-- Opakovaním vlny M vzniká vzor, ktorý slúži ako tichá vrstva v pozadí v tlači aj digitále.
-- Technická modrá paleta s jedným modrofialovým akcentom.
-- Proxima Nova: dosť mäkká k symbolu, dosť jasná pre technické texty.
+- Opakovaním vlny vzniká vzor, ktorý slúži ako tichá vrstva v pozadí v tlači aj na obrazovkách.
+- Tmavá modrá s jedným modrofialovým akcentom, #4C4BFE.
+- Ukážky použitia: reklama, citylight, auto a uniformy.
 
 ## Kredity
 Vizuálna identita MASAKRA v spolupráci s IS Agency.
