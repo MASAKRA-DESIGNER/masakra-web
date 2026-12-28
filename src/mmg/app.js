@@ -9,21 +9,21 @@ const MODE=document.documentElement.dataset.mode||'barber',HL=MODE==='hlavny',RO
 const FMT={story:{w:1080,h:1920,x:80,top:250,bot:250,head:112,big:112,tag:46,tbl:48,min:900},
            post:{w:1080,h:1350,x:80,top:80,bot:80,head:104,big:104,tag:42,tbl:44,min:640},
            reels:{w:1080,h:1920,x:80,top:285,bot:365,head:112,big:112,tag:46,tbl:48,min:900}}; // obálka Reels (hlavný účet): plátno story, ale obsah v strede 4:5 (y 285–1635), logo na spodnej hrane mriežky
-// id, názov v zozname, adresa na grafiku (mesto – miesto, zdroj mmgbarbers.sk/kontakt 28. 12.), značka, fotka, výrez post [cx,cy,zoom], výrez story [cx,cy,zoom], hlavy vo fotke [hore,dole]
+// id, názov v zozname, adresa na grafiku (mesto, miesto, zdroj mmgbarbers.sk/kontakt 28. 12.), značka, fotka, výrez post [cx,cy,zoom], výrez story [cx,cy,zoom], hlavy vo fotke [hore,dole]
 const LOC=[
-['freedom-ba',"Freedom, Bratislava – Námestie 1. mája 2","Bratislava – Námestie 1. mája 2",'FREEDOM','Freedom_Bratislava',[.47,.62,1],[.45,.7,1.15],[.33,.61]],
-['zilina',"Freedom, Žilina – Aupark","Žilina – Aupark",'FREEDOM','Freedom_Zilina-Aupark',[.55,.5,1],[.55,.5,1],[.26,.56]],
-['bbeuropa',"Freedom, Banská Bystrica – Europa","Banská Bystrica – Europa",'FREEDOM','Freedom_BanskaBystrica-Europa',[.5,.487,1],[.62,.5,1],[.1,.57]],
-['samorin',"Freedom, Šamorín – Kováčska 21","Šamorín – Kováčska 21",'FREEDOM','Freedom_Samorin',[.5,.5,1],[.5,.5,1],[.29,.58]],
-['trnava',"Freedom, Trnava – City Arena","Trnava – City Arena",'FREEDOM','Freedom_Trnava-CityArena',[.5,.42,1],[.45,.5,1],[.3,.51]],
-['peschi',"Peschi, Nitra – Štefánikova trieda 65","Nitra – Štefánikova trieda 65",'PESCHI','Peschi_Nitra',[.5,.6,1],[.5,1,1.05],[.32,.64]],
-['padro',"Padro, Banská Bystrica – Parkovací dom","Banská Bystrica – Parkovací dom",'PADRO','Padro_BanskaBystrica',[.65,.55,1.3],[.67,.55,1.3],[.4,.55]],
-['johnny',"Johnny's, Malacky – Javorová 2","Malacky – Javorová 2","JOHNNY'S",'Johnnys_Malacky',[.5,.6,1],[.5,.5,1],[.3,.58]],
-['jofre',"Jofre's, Senica – Robotnícka 64","Senica – Robotnícka 64","JOFRE'S",'Jofres_Senica',[.5,.38,1],[.5,.5,1],[.16,.51]],
-['ronald',"Ronald, Bratislava – Zuzany Chalupovej 14","Bratislava – Zuzany Chalupovej 14",'RONALD','Ronald_Bratislava',[.5,.65,1],[.45,1,1.1],[.27,.56]],
-['toscano',"Toscano, Bratislava – Laurinská 8","Bratislava – Laurinská 8",'TOSCANO','Toscano_Bratislava',[.52,1,1.15],[.51,1,1.35],[.33,.7]],
-['fresh',"Fresh, Bratislava – Rožňavská 1/B","Bratislava – Rožňavská 1/B",'FRESH','Fresh_Bratislava',[.5,.65,1],[.6,1,1.15],[.37,.66]],
-['gringo',"Gringo, Bratislava – Vajnorská 46","Bratislava – Vajnorská 46",'GRINGO','Gringo_Bratislava',[.5,.4,1],[.52,.5,1],[.25,.49]]];
+['freedom-ba',"Freedom – Bratislava, Námestie 1. mája 2","Bratislava, Námestie 1. mája 2",'FREEDOM','Freedom_Bratislava',[.47,.62,1],[.45,.7,1.15],[.33,.61]],
+['zilina',"Freedom – Žilina, Aupark","Žilina, Aupark",'FREEDOM','Freedom_Zilina-Aupark',[.55,.5,1],[.55,.5,1],[.26,.56]],
+['bbeuropa',"Freedom – Banská Bystrica, Europa","Banská Bystrica, Europa",'FREEDOM','Freedom_BanskaBystrica-Europa',[.5,.487,1],[.62,.5,1],[.1,.57]],
+['samorin',"Freedom – Šamorín, Kováčska 21","Šamorín, Kováčska 21",'FREEDOM','Freedom_Samorin',[.5,.5,1],[.5,.5,1],[.29,.58]],
+['trnava',"Freedom – Trnava, City Arena","Trnava, City Arena",'FREEDOM','Freedom_Trnava-CityArena',[.5,.42,1],[.45,.5,1],[.3,.51]],
+['peschi',"Peschi – Nitra, Štefánikova trieda 65","Nitra, Štefánikova trieda 65",'PESCHI','Peschi_Nitra',[.5,.6,1],[.5,1,1.05],[.32,.64]],
+['padro',"Padro – Banská Bystrica, Parkovací dom","Banská Bystrica, Parkovací dom",'PADRO','Padro_BanskaBystrica',[.65,.55,1.3],[.67,.55,1.3],[.4,.55]],
+['johnny',"Johnny's – Malacky, Javorová 2","Malacky, Javorová 2","JOHNNY'S",'Johnnys_Malacky',[.5,.6,1],[.5,.5,1],[.3,.58]],
+['jofre',"Jofre's – Senica, Robotnícka 64","Senica, Robotnícka 64","JOFRE'S",'Jofres_Senica',[.5,.38,1],[.5,.5,1],[.16,.51]],
+['ronald',"Ronald – Bratislava, Zuzany Chalupovej 14","Bratislava, Zuzany Chalupovej 14",'RONALD','Ronald_Bratislava',[.5,.65,1],[.45,1,1.1],[.27,.56]],
+['toscano',"Toscano – Bratislava, Laurinská 8","Bratislava, Laurinská 8",'TOSCANO','Toscano_Bratislava',[.52,1,1.15],[.51,1,1.35],[.33,.7]],
+['fresh',"Fresh – Bratislava, Rožňavská 1/B","Bratislava, Rožňavská 1/B",'FRESH','Fresh_Bratislava',[.5,.65,1],[.6,1,1.15],[.37,.66]],
+['gringo',"Gringo – Bratislava, Vajnorská 46","Bratislava, Vajnorská 46",'GRINGO','Gringo_Bratislava',[.5,.4,1],[.52,.5,1],[.25,.49]]];
 // druhy oznamov: id, názov, predvolený červený tag (údaj), 1. riadok nadpisu (rez 800), 2. riadok (rez 300), má tabuľku termínov, len dnešok
 const MON=['JANUÁR','FEBRUÁR','MAREC','APRÍL','MÁJ','JÚN','JÚL','AUGUST','SEPTEMBER','OKTÓBER','NOVEMBER','DECEMBER'];
 const KIND_B=[
@@ -158,7 +158,8 @@ function drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm,adrFn){
     else{x.fillStyle='#141414';x.fillRect(x0,0,hw,H);x.fillStyle=STYLE.mute;capText(x,k==='a'?'Fotka PRED':'Fotka PO',x0+hw/2,H/2,400,40,'center')}
     x.restore()});
   // tmavý prechod dole pre logo
-  const g=x.createLinearGradient(0,H*.66,0,H);for(let i=0;i<=16;i++){const u=i/16;g.addColorStop(u,'rgba(0,0,0,'+(.88*u*u*(3-2*u)).toFixed(3)+')')}x.fillStyle=g;x.fillRect(0,0,F.w,H);
+  const ADRP=!HL&&L,g=ADRP?x.createLinearGradient(0,bottom-logoH-H*.18,0,bottom+ADR.gap):x.createLinearGradient(0,H*.66,0,H);for(let i=0;i<=16;i++){const u=i/16;g.addColorStop(u,'rgba(0,0,0,'+(.88*u*u*(3-2*u)).toFixed(3)+')')} // s adresou je plná tma už pri nej, aby sa sivá čítala aj na bielom plášti
+  x.fillStyle=g;x.fillRect(0,0,F.w,H);
   // deliaca linka sa stráca nad logom (alebo nad rámikom na odkaz)
   const lineEnd=bottom-logoH-40-(CTA?ctaH+72:0),lg=x.createLinearGradient(0,lineEnd-420,0,lineEnd);lg.addColorStop(0,'rgba(255,255,255,1)');lg.addColorStop(1,'rgba(255,255,255,0)');
   x.fillStyle=STYLE.ink;x.fillRect(hw-2,0,4,lineEnd-420);x.fillStyle=lg;x.fillRect(hw-2,lineEnd-420,4,420);
@@ -177,14 +178,13 @@ function drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm,adrFn){
   $('go').textContent=needLoc?'Vyber prevádzku':need?'Nahraj obe fotky':'Vytvoriť obrázok';$('go').disabled=needLoc||need;
   return{c,L,K};
 }
-// sivá, aby sa nebila s logom; dva riadky, mesto a pod ním miesto: nikdy nie širšie než logo (Miro 28. 12.); 28 px je najmenší text podľa manuálu, preto sú dve dlhé ulice na grafike skrátené
-const ADR={px:28,lh:35,gap:22},ADRS={peschi:'Štefánikova tr. 65',ronald:'Z. Chalupovej 14'};
-const adrLines=L=>{const[a,b]=L[2].split(' – ');return[a,ADRS[L[0]]||b]};
-function drawAdr(x,F0,t,cen){if(!t)return;x.font=font(400,ADR.px);x.textAlign=cen?'center':'left';x.textBaseline='alphabetic';x.fillStyle='#a6a6a6';t.forEach((q,i)=>x.fillText(q,cen?F0.w/2:F0.x,F0.h-F0.bot-(t.length-1-i)*ADR.lh))}
+// jeden riadok „Mesto, miesto“, sivá, aby sa nebila s logom (Miro 28. 12.); 28 px je najmenší text podľa manuálu
+const ADR={px:28,gap:22};
+function drawAdr(x,F0,t,cen){if(!t)return;x.font=font(400,ADR.px);x.textAlign=cen?'center':'left';x.textBaseline='alphabetic';x.fillStyle='#a6a6a6';x.fillText(t,cen?F0.w/2:F0.x,F0.h-F0.bot)}
 async function draw(){
   const id=++job,L=LOC.find(l=>l[0]===s.loc),K=kind();
   // adresa prevádzky pod logom (28. 12., MMG ju chce vždy, preto bez vypínača): stojí na hrane zóny, logo a všetko nad ním sa posunie vyššie
-  const adr=!HL&&L?adrLines(L):null,F0=FMT[s.fmt],F=adr?{...F0,bot:F0.bot+ADR.gap+ADR.lh+ADR.px*.72}:F0;
+  const adr=!HL&&L?L[2]:'',F0=FMT[s.fmt],F=adr?{...F0,bot:F0.bot+ADR.gap+ADR.px*.72}:F0;
   const today=iso(new Date());
   let rows=K[5]?Object.keys(s.slots).filter(k=>k>=today&&(!K[6]||k===today)).sort().map(k=>{const d=parse(k);return{label:K[6]?'':D[d.getDay()]+NB+d.getDate()+'.'+NB+(d.getMonth()+1)+'.',t:s.slots[k].map(show)}}):[];
   const count=rows.reduce((a,r)=>a+r.t.length,0);
