@@ -5,6 +5,7 @@ Web MASAKRA: statický web, ktorý sa skladá z jednoduchých textových súboro
 ## Ako to funguje
 - `src/projects/<nazov>/index.md`: jeden projekt = jeden priečinok. Hore sú údaje (názov, klient, rok, rozsah, obrázky), dole text rozdelený nadpismi `## Nadpis`.
 - Fotky projektu sa dávajú do toho istého priečinka (ideálne `.webp`, šírka 1920 až 2400 px).
+- Obrázok cez celú šírku môže mať vedľa seba väčšie verzie s príponou `-w<šírka>` v názve, napríklad `01-logo.webp` (1920 px), `01-logo-w2880.webp` a `01-logo-w3840.webp`. V `index.md` sa píše len základný názov. Build z nich sám zloží `srcset`, takže väčší súbor si stiahne iba hustý displej (MacBook, 4K, 5K); bežný monitor a mobil ostávajú pri základnom. Všetky verzie musia byť ten istý výrez v rovnakom pomere strán a väčšia má zmysel len z vektorového alebo dosť veľkého zdroja, nie zväčšením malého obrázka.
 - `src/site.json`: kontakt, klienti v úvode, cena „od“, poradie identít na domovskej stránke.
 - `src/texts.json`: všetky texty webu (nadpis, ponuka, o mne, referencia, formulár), blok `sk` a blok `en`.
 - Po každom uložení do vetvy `main` sa web sám zostaví a zverejní (GitHub Actions, GitHub Pages).

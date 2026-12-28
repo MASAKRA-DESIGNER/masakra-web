@@ -120,10 +120,50 @@ function sections(md) {
   if (cur) out.push(cur);
   return out.filter((s) => s.md.trim()).map((s) => ({ title: s.title, html: marked.parse(nb(s.md.trim())) }));
 }
+// A picture can have larger exports next to it, named <name>-w<width>.webp (01-logo-w2880.webp, 01-logo-w3840.webp).
+// The page then offers all of them, so a dense display takes a sharper file and every other screen keeps the small one.
+function webpWidth(file) {
+  const b = Buffer.alloc(32);
+  const fd = fs.openSync(file, 'r'); fs.readSync(fd, b, 0, 32, 0); fs.closeSync(fd);
+  const kind = b.toString('latin1', 12, 16);
+  if (kind === 'VP8X') return 1 + b.readUIntLE(24, 3);
+  if (kind === 'VP8 ') return b.readUInt16LE(26) & 0x3fff;
+  if (kind === 'VP8L') return 1 + (b.readUInt32LE(21) & 0x3fff);
+  return 0;
+}
+const LARGER = {};   // project → { 'name.webp': [[width, file], …] }
+function srcset(slug, file, url, sizes) {
+  if (!LARGER[slug]) {
+    LARGER[slug] = {};
+    for (const f of fs.readdirSync(path.join(SRC, 'projects', slug))) {
+      const m = /^(.+)-w(\d+)\.webp$/.exec(f);
+      if (m) (LARGER[slug][`${m[1]}.webp`] = LARGER[slug][`${m[1]}.webp`] || []).push([+m[2], f]);
+    }
+  }
+  const more = LARGER[slug][file];
+  const own = more ? webpWidth(path.join(SRC, 'projects', slug, file)) : 0;
+  if (!own) return '';
+  const all = [[own, file], ...more].sort((a, b) => a[0] - b[0]);
+  return ` srcset="${all.map(([w, f]) => `${url}${esc(f)} ${w}w`).join(', ')}" sizes="${sizes}"`;
+}
+// How wide a picture is on the page, for `sizes`. The numbers follow main.css: pages stop growing at 2400 px, the gallery
+// has 12 columns with a 16 px gap and 16 px at the sides (10 px and 10 px on a phone, where only spans 3 and 4 sit in pairs),
+// a wall on the home page is two thirds and one third. They are rounded slightly down, because a browser that is told a
+// width even a fraction too large skips a file that fits exactly and takes the next, larger one.
+const down = (n) => Math.floor(n * 10) / 10;
+const up = (n) => Math.ceil(n * 10) / 10;
+const SIZES_COVER = '(min-width: 2400px) 2400px, 100vw';
+function sizesOfSpan(span) {
+  const phone = span <= 4 ? 'calc(50vw - 15px)' : 'calc(100vw - 20px)';
+  if (span >= 12) return `(max-width: 760px) ${phone}, (min-width: 2400px) 2368px, calc(100vw - 32px)`;
+  const cut = up((208 * span) / 12 - (span - 1) * 16);   // 208 = 2 × 16 px sides + 11 × 16 px gaps
+  return `(max-width: 760px) ${phone}, (min-width: 2400px) ${down((2192 * span) / 12 + (span - 1) * 16)}px, calc(${down((span / 12) * 100)}vw - ${cut}px)`;
+}
+const sizesOfWall = (big) => (big ? '(max-width: 760px) 100vw, (min-width: 2400px) 1600px, 66.6vw' : '(max-width: 760px) 50vw, (min-width: 2400px) 800px, 33.3vw');
 const altOf = (p, src) => (p.gallery || []).find((g) => g.src === src)?.alt || (p.cover?.src === src ? p.cover.alt : '') || p.title;
 function media(img, ratio) {
   const r = 'r-' + (img?.ratio || ratio || '16-9');
-  return `<div class="media ${r}"><img src="${esc(img.src)}" alt="${esc(img.alt || '')}" loading="lazy" decoding="async"></div>`;
+  return `<div class="media ${r}"><img src="${esc(img.src)}"${img.set || ''} alt="${esc(img.alt || '')}" loading="lazy" decoding="async"></div>`;
 }
 function video(v, ratio) {
   // Muted looping clip. Loaded and played only while on screen (assets/js/main.js); the poster shows until then.
@@ -134,9 +174,9 @@ function video(v, ratio) {
 function natural(img) {
   // Gallery item: a video loop, a cropped image (ratio set) or an image at its own proportions.
   if (img.video) return video(img, img.ratio || '1-1');
-  if (img.ratio) return `<div class="media r-${img.ratio}"><img src="${esc(img.src)}" alt="${esc(img.alt || '')}" loading="lazy" decoding="async"${img.pos ? ` style="object-position:${esc(img.pos)}"` : ''}></div>`;
+  if (img.ratio) return `<div class="media r-${img.ratio}"><img src="${esc(img.src)}"${img.set || ''} alt="${esc(img.alt || '')}" loading="lazy" decoding="async"${img.pos ? ` style="object-position:${esc(img.pos)}"` : ''}></div>`;
   const wh = img.w && img.h ? ` width="${img.w}" height="${img.h}"` : '';
-  return `<div class="media natural"><img src="${esc(img.src)}" alt="${esc(img.alt || '')}"${wh} loading="lazy" decoding="async"></div>`;
+  return `<div class="media natural"><img src="${esc(img.src)}"${img.set || ''} alt="${esc(img.alt || '')}"${wh} loading="lazy" decoding="async"></div>`;
 }
 
 // ---------- layout ----------
@@ -256,7 +296,7 @@ function homePage(projects) {
 
   const walls = (site.walls || []).map((slug) => projects.find((p) => p.slug === slug)).filter((p) => p && p.wall);
   const others = projects.filter((p) => !walls.includes(p));
-  const tile = (p, f, cls) => `<div class="tile${cls}"><img src="${img(p, f)}" alt="${esc(altOf(p, f))}" width="1920" height="1080" loading="lazy" decoding="async"></div>`;
+  const tile = (p, f, cls) => `<div class="tile${cls}"><img src="${img(p, f)}"${srcset(p.slug, f, `${root}work/${p.slug}/`, sizesOfWall(!!cls))} alt="${esc(altOf(p, f))}" width="1920" height="1080" loading="lazy" decoding="async"></div>`;
   const wallHtml = walls.map((p) => {
     const w = p.wall;
     return `<a class="wall" href="${base}work/${p.slug}.html" style="--w-bg:${esc(w.bg)};--w-fg:${esc(w.fg)}" data-rv>
@@ -440,11 +480,11 @@ function projectPage(p, next) {
     ? `<section class="wrap cs-results"><h2 class="lbl">${t(L.csResults)}</h2><div class="results">${p.results.map((r) => `<div class="res"><span class="v">${t(r.value)}</span><span class="k">${t(r.label)}</span></div>`).join('')}</div></section>` : '';
   const quote = p.quote && p.quote.text
     ? `<section class="wrap cs-quote"><p class="lbl">${t(L.csQuote)}</p><blockquote class="quote"><p>${esc(L.qOpen)}${hl(p.quote.text)}${esc(L.qClose)}</p></blockquote><p class="who"><b>${t(p.quote.name)}</b>${p.quote.role ? `<span>${t(p.quote.role)}</span>` : ''}</p></section>` : '';
-  const cover = p.cover && p.cover.src ? media({ ...p.cover, src: `${img}${p.cover.src}`, ratio: p.cover.ratio || '16-9' }, '16-9') : '';
+  const cover = p.cover && p.cover.src ? media({ ...p.cover, src: `${img}${p.cover.src}`, set: srcset(p.slug, p.cover.src, img, SIZES_COVER), ratio: p.cover.ratio || '16-9' }, '16-9') : '';
   const gallery = (p.gallery || []).map((g) => {
     const span = g.span || 12;
     const pos = g.start ? ` style="grid-column:${g.start} / span ${span}"` : '';
-    const im = g.video ? { ...g, video: `${img}${g.video}`, poster: g.poster ? `${img}${g.poster}` : '' } : { ...g, src: `${img}${g.src}` };
+    const im = g.video ? { ...g, video: `${img}${g.video}`, poster: g.poster ? `${img}${g.poster}` : '' } : { ...g, src: `${img}${g.src}`, set: srcset(p.slug, g.src, img, sizesOfSpan(span)) };
     const cap = g.caption || (p.captions ? g.alt : '');
     return `<figure class="s${span}${g.start ? ' at' : ''}"${pos} data-rv><div class="tile">${natural(im)}</div>${cap ? `<figcaption${g.caption ? '' : ' aria-hidden="true"'}>${t(cap)}</figcaption>` : ''}</figure>`;
   }).join('\n');
