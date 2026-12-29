@@ -17,17 +17,25 @@ cover:
   src: m01-logo.webp
   alt: MIKOLUX logo on a violet gradient
   ratio: 16-9
+  hold: 1.4
+  loop:
+  - {src: 01-vlna.webp, t: 0.8}
+  - {src: m05-vzor.svg, t: 0.7}
+  - {src: m06-reklama.webp, t: 0.7}
+  - {src: 06-citylight.webp, t: 0.8}
 thumb: m01-logo.webp
 kicker: Air conditioning, pumps, photovoltaics
 captions: true
 gallery:
 - src: m04-prudenie.webp
+  anim: m04-prudenie.svg
   alt: Flow of energy, air, water and sun in one line
   w: 1920
   h: 1080
   span: 12
-- src: m02-konstrukcia.webp
-  alt: Logo proportions
+- src: m02-konstrukcia.svg
+  anim: true
+  alt: The logo and its proportions
   w: 1920
   h: 1080
   span: 6
@@ -36,7 +44,8 @@ gallery:
   w: 1920
   h: 1080
   span: 6
-- src: m05-vzor.webp
+- src: m05-vzor.svg
+  anim: true
   alt: Pattern made by repeating the wave
   w: 1920
   h: 1080

@@ -13,7 +13,7 @@ cover:
 kicker: Klimatizácie, čerpadlá, fotovoltika
 alts:
 - Prúdenie energie, vzduch, voda a slnko v jednej línii
-- Proporcie loga
+- Logo a jeho proporcie
 - Firemné farby
 - Vzor z opakovanej vlny
 - Vlna ako 3D objekt

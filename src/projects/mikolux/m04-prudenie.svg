@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice" data-dur="5.39" data-from="4.49">
+<defs><mask id="mprw" maskUnits="userSpaceOnUse" x="595.15" y="254.76" width="722.05" height="346.79"><rect x="595.15" y="254.76" width="722.05" height="346.79" fill="#fff"/><path d="M633.3 563.4L633.3 333.5C633.3 311.08 651.47 292.91 673.89 292.91L675.01 292.91C693.82 292.91 710.17 305.84 714.51 324.14L755.24 496.02C759.57 514.33 775.92 527.25 794.73 527.25C813.55 527.25 829.89 514.33 834.23 496.02L874.96 324.14C879.3 305.84 895.64 292.91 914.46 292.91L915.58 292.91C938 292.91 956.17 311.08 956.17 333.5L956.17 486.66C956.17 509.08 974.34 527.25 996.76 527.25L997.89 527.25C1016.7 527.25 1033.04 514.33 1037.38 496.02L1078.11 324.14C1082.45 305.84 1098.8 292.91 1117.61 292.91C1136.42 292.91 1152.77 305.84 1157.11 324.14L1197.84 496.02C1202.17 514.33 1218.52 527.25 1237.33 527.25L1238.46 527.25C1260.88 527.25 1279.05 509.08 1279.05 486.66L1279.05 450.51" fill="none" stroke="#000" stroke-width="72.3" stroke-linejoin="round" data-d="0.45,1.95,1819.82,1"/></mask><mask id="mprb" maskUnits="userSpaceOnUse" x="679.14" y="712.21" width="563.4" height="104.6"><rect x="679.14" y="712.21" width="563.4" height="104.6" fill="#fff"/><path d="M966.55 718.36L681.43 810.66" stroke="#000" stroke-width="19.57" data-d="2.55,2.93,299.68"/><path d="M960.84 714.21L960.84 814.81" stroke="#000" stroke-width="19.57" data-d="2.55,2.93,100.6"/><path d="M955.13 718.36L1240.25 810.66" stroke="#000" stroke-width="19.57" data-d="2.55,2.93,299.68"/></mask></defs>
+<g fill="#fff">
+<rect x="595.15" y="254.76" width="722.05" height="346.79" mask="url(#mprw)" visibility="hidden" data-a="0,1.95"/>
+<rect x="782" y="647.09" width="351.29" height="51.38" visibility="hidden" data-a="0,2.2"/>
+<rect x="679.14" y="712.21" width="563.4" height="104.6" mask="url(#mprb)" visibility="hidden" data-a="0,2.93"/>
+<rect x="605.34" y="825.61" width="152.01" height="77.49" visibility="hidden" data-a="0,2.93"/>
+<rect x="903.64" y="825.61" width="109.78" height="81.13" visibility="hidden" data-a="0,3.06"/>
+<rect x="1189.03" y="825.61" width="125.28" height="77.49" visibility="hidden" data-a="0,3.19"/>
+</g>
+</svg>

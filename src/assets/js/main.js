@@ -181,6 +181,8 @@
   //   data-loops  number of passes, then it rests       data-a     "in,out" seconds between which a part is shown (a hard cut)
   //   data-d      "start,end,length": a line draws itself      data-r  "start,end,cx,cy,degrees": a part turns around a point
   //               (a fourth number sets its pace: 1 = one steady speed, 2 = gently in and out; without it the line starts fast and slows)
+  //   data-flow   "start,dx,dy,seconds" on the SVG itself: from that second on the whole drawing drifts by (dx, dy) of its own
+  //               units every so many seconds and then jumps back. A pattern that repeats after (dx, dy) flows without end.
   var movers = $$('[data-anim],[data-loop]');
   if (movers.length && !reduce && 'IntersectionObserver' in w && !(w.navigator.connection && w.navigator.connection.saveData)) (function () {
     var running = [], clock = false;
@@ -200,6 +202,9 @@
         return { el: el, v: v, p: -1 };
       });
       var turns = $$('[data-r]', root).map(function (el) { return { el: el, v: list(el, 'data-r')[0], p: -1 }; });
+      // The drawing moves as one layer, so the browser slides a finished picture instead of painting every frame anew.
+      var flow = root.getAttribute('data-flow') ? list(root, 'data-flow')[0] : null, drift = 0;
+      if (flow) root.style.willChange = 'transform';
       var t0 = 0, at = from, on = false, me;
       function show(t) {          // the picture at second t; only what changed since the last call is written
         var i, j, c, x, p;
@@ -216,6 +221,10 @@
         for (i = 0; i < turns.length; i++) {
           c = turns[i]; p = ease(clamp((t - c.v[0]) / (c.v[1] - c.v[0]), 0, 1));
           if (p !== c.p) { c.p = p; c.el.setAttribute('transform', 'rotate(' + (c.v[4] * p).toFixed(2) + ' ' + c.v[2] + ' ' + c.v[3] + ')'); }
+        }
+        if (flow) {               // a whole step is the same picture again, so it counts as no step at all: the drawing rests unmoved
+          x = t < flow[0] ? 0 : Math.round((t - flow[0]) / flow[3] * 1e4) % 1e4 / 1e4;
+          if (x !== drift) { drift = x; p = root._px || 1; root.style.transform = x ? 'translate(' + (flow[1] * x / p).toFixed(2) + 'px,' + (flow[2] * x / p).toFixed(2) + 'px)' : ''; }
         }
       }
       me = {
@@ -258,7 +267,7 @@
     var drawings = [];
     function unit(svg) {
       var v = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
-      if (r.width && r.height && v.width) svg.style.setProperty('--px', Math.min(v.width / r.width, v.height / r.height).toFixed(3));
+      if (r.width && r.height && v.width) { svg._px = Math.min(v.width / r.width, v.height / r.height); svg.style.setProperty('--px', svg._px.toFixed(3)); }
     }
     w.addEventListener('resize', function () { drawings.forEach(unit); });
     // The SVG is fetched when its picture is about a screen away and laid over it.
