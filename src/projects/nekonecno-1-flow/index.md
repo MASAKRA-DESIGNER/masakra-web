@@ -20,13 +20,15 @@ cover:
 kicker: Record label of the rapper Rytmus
 captions: true
 gallery:
-- src: 02-skladba-loga.webp
+- src: 02-skladba-loga.svg
+  anim: true
   alt: "What the logo is made of: an infinity symbol, the number one, the word FLOW and a royal crown"
   w: 2400
   h: 800
   span: 12
-- src: 03-flow-pismo.webp
-  alt: The letters of FLOW and their grid
+- src: 03-flow-pismo.svg
+  anim: true
+  alt: The letters of FLOW, put together from blocks
   w: 1600
   h: 1600
   span: 6

@@ -14,7 +14,7 @@ cover:
 kicker: Hudobné vydavateľstvo Rytmusa
 alts:
 - "Z čoho je logo: symbol nekonečna, číslo 1, slovo FLOW a kráľovská koruna"
-- Písmená FLOW a ich mriežka
+- Písmená FLOW poskladané z blokov
 - "Animácia: bytovky pri pohľade zhora skladajú slovo FLOW"
 - Štyri farebné verzie loga
 - Vzor zo znaku bez slova FLOW
