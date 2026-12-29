@@ -37,21 +37,14 @@ gallery:
   w: 2021
   h: 2400
   span: 6
-- src: 06-story-smutocne.webp
-  alt: "Story: funeral arrangements"
-  w: 1080
-  h: 1920
-  span: 4
 - src: 07-story-meniny.webp
-  alt: "Story: name days"
-  w: 1080
-  h: 1920
+  alt: "Stories: the name-day question, a name-day wish, funeral arrangements"
+  ratio: 9-16
   span: 4
-- src: 08-story-frederika.webp
-  alt: "Story: Frederika"
-  w: 1080
-  h: 1920
-  span: 4
+  hold: 2
+  loop:
+  - {src: 08-story-frederika.webp, t: 2}
+  - {src: 06-story-smutocne.webp, t: 2}
 filters:
 - identity
 ---

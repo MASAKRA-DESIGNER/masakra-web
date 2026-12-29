@@ -15,6 +15,13 @@ cover:
   src: 01-cover-new-era-kontrafakt.webp
   alt: "NEW ERA KONTRAFAKT: O2 arena poster"
   ratio: 4-3
+  scene: true
+  hold: 1.4
+  loop:
+  - {src: 09-blacklist-title.webp, t: 0.8, fit: cover}
+  - {pair: [05-bandita-key-visual.webp, 08-king-forever-poster.webp], t: 1}
+  - {src: 06-certo-single-cover.webp, t: 0.8}
+  - {src: 07-rodina-love-a-spev-cover.webp, t: 0.8}
 gallery:
 - src: 09-blacklist-title.webp
   alt: "BLACKLIST: title"

@@ -35,35 +35,16 @@ gallery:
   h: 720
   span: 12
 - src: 05-story-medial-banana.webp
-  alt: "Line-up story: Medial Banana"
-  w: 1080
-  h: 1920
+  alt: "Line-up stories: Medial Banana, Gleb, Balkan Paradise Orchestra, Fast Food Orchestra, Koza odratá a jež, Show Drsňošov"
+  ratio: 9-16
   span: 4
-- src: 06-story-gleb.webp
-  alt: "Line-up story: Gleb"
-  w: 1080
-  h: 1920
-  span: 4
-- src: 07-story-balkan.webp
-  alt: "Line-up story: Balkan Paradise Orchestra"
-  w: 1080
-  h: 1920
-  span: 4
-- src: 08-story-fast-food-orchestra.webp
-  alt: "Line-up story: Fast Food Orchestra"
-  w: 1080
-  h: 1920
-  span: 4
-- src: 09-story-koza-odrata.webp
-  alt: "Line-up story: Koza odratá a jež"
-  w: 1080
-  h: 1920
-  span: 4
-- src: 10-story-drsnosi.webp
-  alt: "Line-up story: Show Drsňošov"
-  w: 1080
-  h: 1920
-  span: 4
+  hold: 1.2
+  loop:
+  - {src: 06-story-gleb.webp, t: 1.2}
+  - {src: 07-story-balkan.webp, t: 1.2}
+  - {src: 08-story-fast-food-orchestra.webp, t: 1.2}
+  - {src: 09-story-koza-odrata.webp, t: 1.2}
+  - {src: 10-story-drsnosi.webp, t: 1.2}
 filters:
 - identity
 - music

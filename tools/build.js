@@ -127,17 +127,19 @@ function sections(md) {
   if (cur) out.push(cur);
   return out.filter((s) => s.md.trim()).map((s) => ({ title: s.title, html: marked.parse(nb(s.md.trim())) }));
 }
-// A picture can have larger exports next to it, named <name>-w<width>.webp (01-logo-w2880.webp, 01-logo-w3840.webp).
-// The page then offers all of them, so a dense display takes a sharper file and every other screen keeps the small one.
-function webpWidth(file) {
+// A picture can have other sizes next to it, named <name>-w<width>.webp (01-logo-w2880.webp, 01-logo-w3840.webp). The page
+// then offers all of them and every screen takes the smallest file that is enough for it: a larger one for a dense display,
+// a smaller one for a phone or an ordinary monitor.
+function webpSize(file) {
   const b = Buffer.alloc(32);
   const fd = fs.openSync(file, 'r'); fs.readSync(fd, b, 0, 32, 0); fs.closeSync(fd);
   const kind = b.toString('latin1', 12, 16);
-  if (kind === 'VP8X') return 1 + b.readUIntLE(24, 3);
-  if (kind === 'VP8 ') return b.readUInt16LE(26) & 0x3fff;
-  if (kind === 'VP8L') return 1 + (b.readUInt32LE(21) & 0x3fff);
-  return 0;
+  if (kind === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+  if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  if (kind === 'VP8L') { const v = b.readUInt32LE(21); return [1 + (v & 0x3fff), 1 + ((v >>> 14) & 0x3fff)]; }
+  return [0, 0];
 }
+const webpWidth = (file) => webpSize(file)[0];
 const LARGER = {};   // project → { 'name.webp': [[width, file], …] }
 function srcset(slug, file, url, sizes) {
   if (!LARGER[slug]) {
@@ -166,24 +168,68 @@ function sizesOfSpan(span) {
   const cut = up((208 * span) / 12 - (span - 1) * 16);   // 208 = 2 × 16 px sides + 11 × 16 px gaps
   return `(max-width: 760px) ${phone}, (min-width: 2400px) ${down((2192 * span) / 12 + (span - 1) * 16)}px, calc(${down((span / 12) * 100)}vw - ${cut}px)`;
 }
+// A loop in the gallery (main.css, .lp) is as wide as the page on a phone; elsewhere as wide as its span, or narrower where the
+// screen is low. Where nothing moves, its n pictures stand side by side across the row instead. The larger of the two is
+// said: a file a little too large costs nothing that shows, one too small is soft.
+function sizesOfLoop(span, n) {
+  const own = span >= 12 ? 'calc(100vw - 32px)' : `calc(${down((span / 12) * 100)}vw - ${up((208 * span) / 12 - (span - 1) * 16)}px)`;
+  const row = `calc(${down(100 / n)}vw - ${up((32 + (n - 1) * 16) / n)}px)`;
+  const big = Math.max(span >= 12 ? 2368 : down((2192 * span) / 12 + (span - 1) * 16), down((2368 - (n - 1) * 16) / n));
+  return `(max-width: 760px) calc(100vw - 20px), (min-width: 2400px) ${big}px, max(${own}, ${row})`;
+}
 function media(img, ratio, loop) {
-  const r = 'r-' + (img?.ratio || ratio || '16-9');
+  // `scene`: the cover is a black scene that never grows taller than the screen, and its pictures stand whole on it (main.css).
+  const r = 'r-' + (img?.ratio || ratio || '16-9') + (img?.scene ? ' scene' : '');
   return `<div class="media ${r}"${loop ? loop.attrs : ''}><img src="${esc(img.src)}"${img.set || ''} alt="${esc(img.alt || '')}" loading="lazy" decoding="async">${loop ? loop.frames : ''}</div>`;
 }
-// A cover can be followed by more pictures, shown one after another in hard cuts (cover.loop, seconds per picture in `t`).
-// Only the cover itself is in the first paint: the page script fetches the others once the page has loaded and starts the
-// cycle when all of them are ready. A frame stays under the next one, so a picture that decodes late never shows a gap.
-function coverLoop(p, url) {
-  const c = p.cover || {};
+// How wide a picture is drawn on a cover, for `sizes`. An ordinary cover fills the page's width. On a scene the box is the
+// page's width and as tall as its ratio gives, but at most the screen under the header (64 px; 56 px on a phone, so there the
+// answer comes out a hair smaller, which is the safe side): a whole picture is as wide as that height allows, one that fills
+// (`fit: cover`) is at least as wide as the box, and each picture of a pair is as wide as the full height makes it.
+function sizesOnCover(slug, c, file, how) {
+  if (!c.scene && how !== 'pair') return SIZES_COVER;
+  const [w, h] = webpSize(path.join(SRC, 'projects', slug, file));
+  if (!w || !h) return SIZES_COVER;
+  const [bw, bh] = String(c.ratio || '16-9').split('-').map(Number);
+  const r = w / h;
+  const one = (full, unit) => {
+    const tall = `${down((full * r * bh) / bw)}${unit}`;   // the picture at the height the box's own ratio gives
+    const high = c.scene ? `, (100vh - 64px) * ${Math.floor(r * 1000) / 1000}` : '';
+    if (how === 'pair') return high ? `min(${tall}${high})` : tall;
+    if (how === 'fill') return `max(${full}${unit}, min(${tall}${high}))`;
+    return `min(${full}${unit}, ${tall}${high})`;
+  };
+  return `(min-width: 2400px) ${one(2400, 'px')}, ${one(100, 'vw')}`;
+}
+// A picture can be followed by more pictures, shown one after another in the same place in hard cuts (`loop`, seconds per
+// picture in `t`, the first picture's own time in `hold`). A frame stays under the next one, so a picture that decodes late
+// never shows a gap.
+// On a cover only the cover itself is in the first paint: the page script fetches the others once the page has loaded and
+// starts the cycle when all of them are ready. It makes `passes` rounds (2 unless set) and rests on the cover. A frame can be
+// two pictures side by side (`pair: [left, right]` in place of `src`), each whole at the full height. On a cover that is a
+// scene (`cover.scene`) every picture stands whole on black; `fit: cover` lets one frame fill the scene instead.
+// In the gallery the other pictures are ordinary lazy images that stay hidden until the script stacks them, so without the
+// script, or where less motion is asked for, the page shows all of them side by side (main.css). It cuts for as long as it is
+// on screen unless `passes` is set.
+function loopOf(slug, c, url, sizes, cover) {
   if (!c.loop || !c.loop.length) return null;
   const sec = (n) => String(Math.round(n * 100) / 100);
-  let at = c.hold || 1.4;                                   // how long the cover itself stays
-  const start = c.loop.map((f) => { const a = at; at += f.t || 0.75; return a; });
+  let at = c.hold || (cover ? 1.4 : 1.2);                   // how long the first picture itself stays
+  const start = c.loop.map((f) => { const a = at; at += f.t || (cover ? 0.75 : 1.2); return a; });
+  const passes = c.passes || (cover ? 2 : 0);
+  const img = (src, size, more) => {
+    const set = srcset(slug, src, url, size);
+    const from = cover ? `data-src="${url}${esc(src)}"${set.replace(' srcset=', ' data-srcset=')}` : `src="${url}${esc(src)}"${set}`;
+    return `<img ${from} alt="" aria-hidden="true"${cover ? '' : ' loading="lazy"'} decoding="async"${more}>`;
+  };
   const frames = c.loop.map((f, i) => {
-    const set = srcset(p.slug, f.src, url, SIZES_COVER).replace(' srcset=', ' data-srcset=');
-    return `<img data-src="${url}${esc(f.src)}"${set} alt="" aria-hidden="true" decoding="async" data-a="${sec(start[i])},${sec(i + 2 < start.length ? start[i + 2] : at)}" hidden>`;
+    const when = ` data-a="${sec(start[i])},${sec(i + 2 < start.length ? start[i + 2] : at)}" hidden`;
+    if ((f.pair || f.fit) && !cover) throw new Error(`${slug}: pair and fit are for a cover loop only (${f.src || f.pair})`);
+    if (f.fit && !(f.fit === 'cover' && c.scene)) throw new Error(`${slug}: fit can only be "cover", on a cover with scene: true (${f.src})`);
+    if (f.pair) return `<div class="two"${when}>${f.pair.map((src) => img(src, sizesOnCover(slug, c, src, 'pair'), '')).join('')}</div>`;
+    return img(f.src, cover ? sizesOnCover(slug, c, f.src, f.fit ? 'fill' : 'whole') : sizes, `${f.fit ? ' style="object-fit:cover"' : ''}${when}`);
   }).join('');
-  return { attrs: ` data-loop data-dur="${sec(at)}" data-loops="${c.passes || 2}"`, frames };
+  return { attrs: ` data-loop data-dur="${sec(at)}"${passes ? ` data-loops="${passes}"` : ''}`, frames, count: c.loop.length + 1 };
 }
 function video(v, ratio) {
   // Muted looping clip. Loaded and played only while on screen (assets/js/main.js); the poster shows until then.
@@ -197,7 +243,8 @@ function natural(img) {
   // `anim`: an SVG that is laid over the picture and plays while it is on screen (assets/js/main.js); the picture is what shows
   // without it. `anim: true` when the picture itself is that SVG.
   const anim = img.anim ? ` data-anim="${esc(img.anim)}"` : '';
-  if (img.ratio) return `<div class="media r-${img.ratio}"${anim}><img src="${esc(img.src)}"${img.set || ''} alt="${esc(img.alt || '')}" loading="lazy" decoding="async"${img.pos ? ` style="object-position:${esc(img.pos)}"` : ''}></div>`;
+  // `frames`: the further pictures of a loop (loopOf), which needs a fixed shape, so it comes with `ratio`.
+  if (img.ratio) return `<div class="media r-${img.ratio}"${anim}${img.frames ? img.frames.attrs : ''}><img src="${esc(img.src)}"${img.set || ''} alt="${esc(img.alt || '')}" loading="lazy" decoding="async"${img.pos ? ` style="object-position:${esc(img.pos)}"` : ''}>${img.frames ? img.frames.frames : ''}</div>`;
   const wh = img.w && img.h ? ` width="${img.w}" height="${img.h}"` : '';
   return `<div class="media natural"${anim}><img src="${esc(img.src)}"${img.set || ''} alt="${esc(img.alt || '')}"${wh} loading="lazy" decoding="async"></div>`;
 }
@@ -503,13 +550,21 @@ function projectPage(p, next) {
     ? `<section class="wrap cs-results"><h2 class="lbl">${t(L.csResults)}</h2><div class="results">${p.results.map((r) => `<div class="res"><span class="v">${t(r.value)}</span><span class="k">${t(r.label)}</span></div>`).join('')}</div></section>` : '';
   const quote = p.quote && p.quote.text
     ? `<section class="wrap cs-quote"><p class="lbl">${t(L.csQuote)}</p><blockquote class="quote"><p>${esc(L.qOpen)}${hl(p.quote.text)}${esc(L.qClose)}</p></blockquote><p class="who"><b>${t(p.quote.name)}</b>${p.quote.role ? `<span>${t(p.quote.role)}</span>` : ''}</p></section>` : '';
-  const cover = p.cover && p.cover.src ? media({ ...p.cover, src: `${img}${p.cover.src}`, set: srcset(p.slug, p.cover.src, img, SIZES_COVER), ratio: p.cover.ratio || '16-9' }, '16-9', coverLoop(p, img)) : '';
+  const cover = p.cover && p.cover.src ? media({ ...p.cover, src: `${img}${p.cover.src}`, set: srcset(p.slug, p.cover.src, img, sizesOnCover(p.slug, p.cover, p.cover.src, 'whole')), ratio: p.cover.ratio || '16-9' }, '16-9', loopOf(p.slug, p.cover, img, SIZES_COVER, true)) : '';
   const gallery = (p.gallery || []).map((g) => {
     const span = g.span || 12;
-    const pos = g.start ? ` style="grid-column:${g.start} / span ${span}"` : '';
-    const im = g.video ? { ...g, video: `${img}${g.video}`, poster: g.poster ? `${img}${g.poster}` : '' } : { ...g, src: `${img}${g.src}`, set: srcset(p.slug, g.src, img, sizesOfSpan(span)), anim: g.anim ? `${img}${g.anim === true ? g.src : g.anim}` : '' };
+    // A loop (stories that cut one into another) stands alone in the middle of its row: `span` is its width, `start` has no
+    // say. The numbers go to main.css: --sp the span, --ar the shape, --n how many pictures stand side by side where nothing
+    // moves, --m the same on a phone (up to three stand one under another at full size, more of them in pairs).
+    const sizes = g.loop && g.loop.length ? sizesOfLoop(span, g.loop.length + 1) : sizesOfSpan(span);
+    const frames = g.video || g.anim ? null : loopOf(p.slug, g, img, sizes, false);
+    if (frames && !/^\d+-\d+$/.test(g.ratio || '')) throw new Error(`${p.slug}: the gallery loop ${g.src} needs a ratio, such as 9-16`);
+    const [rw, rh] = frames ? g.ratio.split('-').map(Number) : [];
+    const pos = frames ? ` style="--sp:${span};--ar:${Math.round((rw / rh) * 1e4) / 1e4};--n:${frames.count};--m:${frames.count <= 3 ? 1 : 2}"`
+      : g.start ? ` style="grid-column:${g.start} / span ${span}"` : '';
+    const im = g.video ? { ...g, video: `${img}${g.video}`, poster: g.poster ? `${img}${g.poster}` : '' } : { ...g, src: `${img}${g.src}`, set: srcset(p.slug, g.src, img, sizes), anim: g.anim ? `${img}${g.anim === true ? g.src : g.anim}` : '', frames };
     const cap = g.caption || (p.captions ? g.alt : '');
-    return `<figure class="s${span}${g.start ? ' at' : ''}"${pos} data-rv><div class="tile">${natural(im)}</div>${cap ? `<figcaption${g.caption ? '' : ' aria-hidden="true"'}>${t(cap)}</figcaption>` : ''}</figure>`;
+    return `<figure class="s${span}${frames ? ' lp' : g.start ? ' at' : ''}"${pos} data-rv><div class="tile">${natural(im)}</div>${cap ? `<figcaption${g.caption ? '' : ' aria-hidden="true"'}>${t(cap)}</figcaption>` : ''}</figure>`;
   }).join('\n');
   const desc = p.summary || site.description;
 

@@ -267,8 +267,15 @@ select.fi option{color:#000;background:#fff}
 .r-4-3{aspect-ratio:4/3}.r-4-5{aspect-ratio:4/5}.r-16-9{aspect-ratio:16/9}.r-1-1{aspect-ratio:1/1}.r-3-2{aspect-ratio:3/2}.r-9-16{aspect-ratio:9/16}.r-8-3{aspect-ratio:8/3}
 .media.natural img{height:auto}
 [data-anim]>svg{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible}
-.media[data-loop]>img~img{position:absolute;top:0;left:0}
-.media>img[hidden]{display:none}
+.media[data-loop]>img~img,.media[data-loop]>.two{position:absolute;top:0;left:0}
+.media>img[hidden],.media>.two[hidden]{display:none}
+/* a frame of two pictures side by side: both whole at the full height, in the middle; where they are too wide for the box, each gives up a little at its sides */
+.two{display:flex;justify-content:center;width:100%;height:100%;background:#000}
+.two>img{flex:0 1 auto;min-width:0;width:auto;height:100%;object-fit:cover}
+/* a cover as a scene: black, never taller than the screen under the header (svh: the screen with the browser's bars shown,
+   where a browser knows it), every picture whole on it. The width is set, so the cap on the height cannot narrow the box. */
+.media.scene{width:100%;max-height:calc(100vh - var(--hdr));max-height:calc(100svh - var(--hdr));background:#000}
+.media.scene>img{object-fit:contain;background:#000}
 .media.vid video{width:100%;height:100%;object-fit:cover}
 .cs-body{padding-top:clamp(48px,7vw,112px);padding-bottom:clamp(16px,2vw,32px)}
 .cs-sec{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:10px;padding:26px 0;border-top:1px solid var(--line-l)}
@@ -285,6 +292,15 @@ select.fi option{color:#000;background:#fff}
 .gallery figure{min-width:0}
 .s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s9{grid-column:span 9}.s12{grid-column:span 12}
 .gallery figcaption{margin-top:8px;color:var(--stone);font-size:14px;line-height:1.4}
+/* A loop in the gallery (stories that cut one into another in one place) stands alone in the middle of its row: as wide as its
+   span, but never taller than the screen, so that a whole story can be watched. Without the script its pictures stand side
+   by side instead, and so they do where less motion is asked for (further down). */
+.gallery figure.lp{grid-column:1/-1;justify-self:center;width:min(calc(var(--sp)/12*(100% + 16px) - 16px),calc((100vh - var(--hdr) - 32px)*var(--ar)));width:min(calc(var(--sp)/12*(100% + 16px) - 16px),calc((100svh - var(--hdr) - 32px)*var(--ar)))}
+.lp .media{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px}
+.no-js .gallery figure.lp{justify-self:stretch;width:auto}
+.no-js .lp .tile,.no-js .lp .media{background:none}
+.no-js .lp .media{display:grid;aspect-ratio:auto}
+.no-js .lp .media>img{display:block;position:static;height:auto;aspect-ratio:var(--ar)}
 .cs-results{padding-top:clamp(40px,6vw,96px);padding-bottom:clamp(24px,3vw,40px)}
 .results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:16px;border-top:1px solid var(--black);padding-top:20px}
 .res{display:flex;flex-direction:column;gap:6px}
@@ -350,6 +366,8 @@ select.fi option{color:#000;background:#fff}
   .gallery{gap:10px;padding-left:10px;padding-right:10px}
   .gallery figure{grid-column:1/-1 !important}
   .gallery .s3,.gallery .s4{grid-column:span 6 !important}
+  .gallery figure.lp{grid-column:1/-1 !important;justify-self:stretch;width:auto}
+  .lp .media{grid-template-columns:repeat(var(--m),minmax(0,1fr));gap:10px}
   .results{grid-template-columns:1fr}
 }
 /* the work listing in one column: every identity gets the full width, other projects sit in pairs */
@@ -371,6 +389,10 @@ select.fi option{color:#000;background:#fff}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none !important;animation:none !important}
   .rv [data-rv] .tile::after,.rv [data-rv] .flip::after,.rv [data-rv] .pj-img::after{content:none}
+  .gallery figure.lp{justify-self:stretch;width:auto}
+  .lp .tile,.lp .media{background:none}
+  .lp .media{display:grid;aspect-ratio:auto}
+  .gallery .lp .media>img{display:block;position:static;height:auto;aspect-ratio:var(--ar)}
 }
 @media print{
   .hdr,.win,.wordmark,.form-actions{display:none}

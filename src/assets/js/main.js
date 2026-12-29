@@ -175,8 +175,8 @@
   if (reduce) $$('.cs-film video').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
 
   // ---------- pictures that build themselves (project pages, and a project's square on the home page) ----------
-  // A picture can have a moving version: an SVG laid over it (data-anim) whose parts carry their own timing, or, for a
-  // cover, further pictures stacked on it (data-loop). Both run on one clock and only while they are on screen.
+  // A picture can have a moving version: an SVG laid over it (data-anim) whose parts carry their own timing, or further
+  // pictures stacked on it (data-loop: a cover, or stories in the gallery). Both run on one clock and only while they are on screen.
   //   data-dur    length of one pass in seconds         data-from  where a pass starts: a moment that shows the finished picture
   //   data-loops  number of passes, then it rests       data-a     "in,out" seconds between which a part is shown (a hard cut)
   //   data-d      "start,end,length": a line draws itself      data-r  "start,end,cx,cy,degrees": a part turns around a point
@@ -291,17 +291,21 @@
         r.send();
       });
     }, { rootMargin: '100% 0px' });
-    // A cover loop waits for the page and for the cover itself, then fetches its pictures and starts when every one is ready.
+    // A loop of pictures waits for the page and for its first picture, then takes in the others and starts when every one is
+    // ready. A cover fetches them here (data-src); in the gallery they are lazy images that load once they are laid in place.
+    // A frame is a picture, or a box with two pictures side by side.
     function stack(el) {
-      var imgs = $$('img[data-src]', el), left = imgs.length, base = $('img', el);
+      var frames = $$('[data-a]', el), imgs = $$('img[data-a],[data-a] img', el), left = imgs.length, base = $('img', el);
       function load() {
         imgs.forEach(function (im) {
           var done = function () { if (!--left) ready(el, el); };
-          im.style.visibility = 'hidden';
-          im.hidden = false;
           im.onload = function () { im.onload = null; if (im.decode) im.decode().then(done, done); else done(); };
+        });
+        frames.forEach(function (f) { f.style.visibility = 'hidden'; f.hidden = false; });
+        imgs.forEach(function (im) {
           if (im.getAttribute('data-srcset')) im.srcset = im.getAttribute('data-srcset');
-          im.src = im.getAttribute('data-src');
+          if (im.getAttribute('data-src')) im.src = im.getAttribute('data-src');
+          else if (im.complete && im.naturalWidth && im.onload) im.onload();
         });
       }
       if (base.complete && base.naturalWidth) load(); else base.addEventListener('load', load);
