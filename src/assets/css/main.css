@@ -266,7 +266,7 @@ select.fi option{color:#000;background:#fff}
 .media>img{width:100%;height:100%;object-fit:cover}
 .r-4-3{aspect-ratio:4/3}.r-4-5{aspect-ratio:4/5}.r-16-9{aspect-ratio:16/9}.r-1-1{aspect-ratio:1/1}.r-3-2{aspect-ratio:3/2}.r-9-16{aspect-ratio:9/16}.r-8-3{aspect-ratio:8/3}
 .media.natural img{height:auto}
-[data-anim]>svg{position:absolute;top:0;left:0;width:100%;height:100%}
+[data-anim]>svg{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible}
 .media[data-loop]>img~img{position:absolute;top:0;left:0}
 .media>img[hidden]{display:none}
 .media.vid video{width:100%;height:100%;object-fit:cover}

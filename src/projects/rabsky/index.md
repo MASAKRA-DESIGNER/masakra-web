@@ -16,16 +16,24 @@ cover:
   src: 01-logo.webp
   alt: RABSKÝ logo on purple
   ratio: 16-9
+  hold: 1.4
+  loop:
+  - {src: 02-pred-a-po.webp, t: 0.8}
+  - {src: 03-varianty.webp, t: 0.7}
+  - {src: 06-vzor.svg, t: 0.7}
+  - {src: 07-pouzitie.webp, t: 0.8}
 thumb: 01-logo.webp
 kicker: Plumbing and heating · more than 30 years on the market
 captions: true
 gallery:
 - src: 02-pred-a-po.webp
+  anim: 02-pred-a-po.svg
   alt: The new logo on the left, the original one on the right
   w: 1920
   h: 1080
   span: 12
 - src: 03-varianty.webp
+  anim: 03-varianty.svg
   alt: Logo versions in full colour and in one colour
   w: 1920
   h: 1080
@@ -35,12 +43,13 @@ gallery:
   w: 1920
   h: 1080
   span: 6
-- src: 05-konstrukcia-vzoru.webp
+- src: 05-konstrukcia-vzoru.svg
+  anim: true
   alt: How the pipe pattern is built
   w: 1920
   h: 1080
   span: 6
-- src: 06-vzor.webp
+- src: 06-vzor.svg
   alt: The pipe pattern
   w: 1920
   h: 1080
