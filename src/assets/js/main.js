@@ -180,6 +180,7 @@
   //   data-dur    length of one pass in seconds         data-from  where a pass starts: a moment that shows the finished picture
   //   data-loops  number of passes, then it rests       data-a     "in,out" seconds between which a part is shown (a hard cut)
   //   data-d      "start,end,length": a line draws itself      data-r  "start,end,cx,cy,degrees": a part turns around a point
+  //               (a fourth number sets its pace: 1 = one steady speed, 2 = gently in and out; without it the line starts fast and slows)
   var movers = $$('[data-anim],[data-loop]');
   if (movers.length && !reduce && 'IntersectionObserver' in w && !(w.navigator.connection && w.navigator.connection.saveData)) (function () {
     var running = [], clock = false;
@@ -208,7 +209,8 @@
           if (x !== c.on) { c.on = x; c.el.style.visibility = x ? 'visible' : 'hidden'; }
         }
         for (i = 0; i < draws.length; i++) {
-          c = draws[i]; p = 1 - Math.pow(1 - clamp((t - c.v[0]) / (c.v[1] - c.v[0]), 0, 1), 3);
+          c = draws[i]; x = clamp((t - c.v[0]) / (c.v[1] - c.v[0]), 0, 1);
+          p = c.v[3] === 1 ? x : c.v[3] === 2 ? x * x * (3 - 2 * x) : 1 - Math.pow(1 - x, 3);
           if (p !== c.p) { c.p = p; c.el.style.strokeDashoffset = (c.v[2] * (1 - p)).toFixed(2); }
         }
         for (i = 0; i < turns.length; i++) {
@@ -230,12 +232,18 @@
       show(from);
       return me;
     }
+    // Pictures side by side do not start in the same instant: one further to the right waits a little longer (at most half
+    // a second), so a row of them answers as a wave.
+    function start(el) {
+      clearTimeout(el._wait);
+      el._wait = setTimeout(function () { if (el._see && el._line) el._line.play(); }, Math.round(500 * clamp(el.getBoundingClientRect().left / (w.innerWidth || 1), 0, 1)));
+    }
     // It plays while at least half of the picture, or half of the screen's height, shows it, and starts over when it comes back.
     var eye = new IntersectionObserver(function (entries) {
       entries.forEach(function (x) {
         var el = x.target, vh = x.rootBounds ? x.rootBounds.height : w.innerHeight, was = el._see;
         el._see = x.isIntersecting && (x.intersectionRatio >= 0.5 || x.intersectionRect.height >= vh * 0.5);
-        if (el._line && el._see !== was) { if (el._see) el._line.play(); else el._line.stop(); }
+        if (el._line && el._see !== was) { if (el._see) start(el); else { clearTimeout(el._wait); el._line.stop(); } }
       });
     }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6] });
     // A picture inside a link plays once more when the pointer comes over the link, from its first second, so it answers at once.
@@ -243,7 +251,7 @@
     function ready(el, root) {
       var link = hover && el.closest ? el.closest('a') : null;
       el._line = timeline(root);
-      if (el._see) el._line.play();
+      if (el._see) start(el);
       if (link) link.addEventListener('mouseenter', function () { el._line.play(0); });
     }
     // --px = how many of the drawing's own units one screen pixel covers; a hairline uses it so it never gets thinner than the screen can show.
