@@ -69,8 +69,22 @@ gallery:
   h: 1350
   ratio: 4-5
   span: 6
-- src: 04-tour-key-visual.webp
-  alt: "8 Flags Tour 2027: key visual"
+- video: v-tour.mp4
+  poster: v-tour.webp
+  alt: "8 Flags Tour 2027: the eight flags, then the key visual"
+  w: 1080
+  h: 1350
+  ratio: 4-5
+  span: 6
+- src: 08-styri-farby.webp
+  anim: 08-styri-farby.svg
+  alt: "Four colours: one for Poland, one for Slovakia, one for Czechia, one for the other five countries"
+  w: 1080
+  h: 1350
+  ratio: 4-5
+  span: 6
+- src: 09-tour-krakow.webp
+  alt: "Tour story: Krakow"
   w: 1080
   h: 1920
   span: 3
@@ -79,13 +93,13 @@ gallery:
   w: 1080
   h: 1920
   span: 3
-- src: 06-tour-london.webp
-  alt: "Tour story: London"
+- src: 07-tour-prague.webp
+  alt: "Tour story: Prague"
   w: 1080
   h: 1920
   span: 3
-- src: 07-tour-prague.webp
-  alt: "Tour story: Prague"
+- src: 06-tour-london.webp
+  alt: "Tour story: London"
   w: 1080
   h: 1920
   span: 3
@@ -104,7 +118,7 @@ The old logo was a detailed illustration. Strong on posters and merch, but hard 
 A custom script logotype that keeps the handwritten character and adds the sharper edge of rock. Its structure loosely follows the shape of an electric guitar, on a strong horizontal base.
 
 ## 8 Flags Tour 2027
-One key visual, adapted for every stop in eight countries. Each city gets its own story and event cover, with the date, venue and flag swapped into the same frame.
+One key visual, adapted for every stop: 21 shows in eight countries. The band and the layout stay, the colour changes with the country. Purple stands for Poland, green for Slovakia, red for Czechia and yellow for the other five countries. Each city gets its own graphics, with the date, venue and flag swapped into the same frame. 119 graphics in 12 formats in total.
 
 ## Outcome
 One mark that works on merch, the tour van, digital platforms and at small sizes, without losing the band's character.

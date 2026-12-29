@@ -106,7 +106,12 @@ function loc(p) {
   if (!tr) return p;
   const out = { ...p, ...tr };
   if (tr.cover) out.cover = { ...p.cover, ...tr.cover };
-  if (tr.alts && p.gallery) out.gallery = p.gallery.map((g, i) => (tr.alts[i] ? { ...g, alt: tr.alts[i] } : g));
+  if (tr.alts && p.gallery) {
+    // A caption like `Story: Praha` is read by YAML as a pair, not as text, and would be written out as "[object Object]".
+    tr.alts.forEach((a, i) => { if (a != null && typeof a !== 'string') throw new Error(`${p.slug}: caption ${i + 1} in alts is not text. Put it in quotes: ${JSON.stringify(a)}`); });
+    if (tr.alts.length !== p.gallery.length) throw new Error(`${p.slug}: ${tr.alts.length} captions in alts for ${p.gallery.length} gallery items`);
+    out.gallery = p.gallery.map((g, i) => (tr.alts[i] ? { ...g, alt: tr.alts[i] } : g));
+  }
   if (!tr.body || !tr.body.trim()) out.body = p.body;
   return out;
 }
