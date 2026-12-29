@@ -30,6 +30,7 @@ Web MASAKRA: statický web, ktorý sa skladá z jednoduchých textových súboro
 ## Pravidlá vzhľadu
 - Jedno písmo (Space Grotesk), ostré rohy, čierna, papierová biela a Volt `#E0FF00`.
 - Bodka na konci nadpisu je štvorček ako v logu. Build ju vymení sám: stačí nadpis v `texts.json` ukončiť bodkou.
+- Strany z logomanuálov sú na webe bez rámu strany: bez nadpisu, liniek hore a dole, pätičky, popisiek a odsekov (Miro, 29. 12. 2026). Ostáva len vizuál, v strede plochy; konštrukčné čiary a texty vnútri ukážok (reklama, web, príspevky) ostávajú. Rám sa odstraňuje vo vektorovom PDF, nie retušou (`frame.py`, `pages.py`), a posunutý kus musí byť bod po bode zhodný s originálom. Čo obrázok ukazuje, hovorí popis pod ním (`alt` v `index.md`, `alts` v `index.sk.md`).
 - Pohyb vychádza zo štvorčeka Volt: úvod sa z neho otvára do showreelu, obrázky sa ním odkrývajú a pätička sa doň zatvára. Kto má v systéme vypnuté animácie, vidí web bez nich.
 
 ## Videá a animácie v projekte
@@ -42,7 +43,7 @@ Web MASAKRA: statický web, ktorý sa skladá z jednoduchých textových súboro
 - Obrázok v galérii môže mať pohyblivú verziu: `anim: <súbor>.svg`, alebo `anim: true`, keď je obrázkom priamo to SVG. SVG sa položí cez obrázok a hrá, kým je aspoň z polovice na obrazovke; pri návrate začne odznova. Bez skriptov a pri vypnutých animáciách ostáva obrázok. Otvorené samostatne musí SVG ukazovať hotový obrázok.
 - Časovanie si SVG nesie v atribútoch. Na koreni `data-dur` (dĺžka slučky v sekundách) a `data-from` (kde sa začína: moment, v ktorom je vidno hotový obrázok). Na častiach `data-a="od,do"` (časť je vidno len medzi týmito sekundami, tvrdý strih; čo má byť v pokoji skryté, dostane aj `visibility="hidden"`), `data-d="od,do,dĺžka"` (čiara sa nakreslí) a `data-r="od,do,cx,cy,stupne"` (časť sa otočí okolo bodu). Hodnoty `id` v SVG musia byť jedinečné v rámci celej stránky. Tenká čiara môže použiť `var(--px)`: koľko jednotiek kresby pripadá na jeden bod obrazovky.
 - `cover.loop`: zoznam obrázkov (`src`, `t` v sekundách), ktoré sa po úvodnom obrázku vystriedajú v tvrdých strihoch. `cover.hold` je čas samotného úvodného obrázka (predvolene 1,4 s), `cover.passes` počet prechodov (predvolene 2); potom slučka zastane na úvodnom obrázku a znova sa pustí, keď sa naň návštevník vráti. Obrázky slučky sa načítajú až po načítaní stránky.
-- Animácie DREVOTECH (`02-znak.svg`, `04-vzor.svg`, `03-farby.svg`, `01-znak.svg` a štvorec `stvorec.svg`) nie sú kreslené ručne: generuje ich skript `drevotech.py` z vektorového logomanuálu, časy sa menia v ňom.
+- Animácie DREVOTECH (`02-znak.svg`, `04-vzor.svg`, `03-farby.svg`, `01-znak.svg` a štvorec `stvorec.svg`) nie sú kreslené ručne: generuje ich skript `drevotech.py` z vektorového logomanuálu, časy sa menia v ňom. Obvodové linky v štvorci majú šírku v bodoch obrazovky (`TRACE`, `LETTER` v skripte: obťah znaku 1,1 bodu, písmená 1 bod, čiary mriežky 0,75 bodu), takže sú rovnako tenké na mobile aj na veľkom displeji.
 - `results:` (value, label): výsledky v číslach pod galériou. Len overené čísla.
 
 ## Nový projekt

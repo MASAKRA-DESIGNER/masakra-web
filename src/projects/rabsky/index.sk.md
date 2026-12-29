@@ -12,7 +12,7 @@ cover:
   alt: Logo RABSKÝ na fialovej
 kicker: Voda a kúrenie · vyše 30 rokov na trhu
 alts:
-- Nové logo vedľa pôvodného
+- Vľavo nové logo, vpravo pôvodné
 - Varianty loga vo farbe a v jednej farbe
 - Firemné farby
 - Ako vzniká vzor potrubia
@@ -26,7 +26,7 @@ Pôvodné logo tvoril domček so štyrmi farebnými ikonami. Bolo zložité a za
 Znak je písmeno R nakreslené ako potrubie.
 
 ## Systém
-- Jedna fialová, #662482, s bielou a čiernou.
+- Jedna fialová, #642382, s bielou a čiernou.
 - Vzor potrubia poskladaný zo štyroch znakov. Dá sa opakovať donekonečna.
 - Varianty loga: vertikálna, horizontálna a samostatná ikona, vo farbe aj v jednej farbe.
 

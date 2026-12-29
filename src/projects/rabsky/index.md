@@ -21,7 +21,7 @@ kicker: Plumbing and heating · more than 30 years on the market
 captions: true
 gallery:
 - src: 02-pred-a-po.webp
-  alt: The new logo next to the original one
+  alt: The new logo on the left, the original one on the right
   w: 1920
   h: 1080
   span: 12
@@ -60,7 +60,7 @@ The original logo was a small house with four coloured icons. It was complicated
 The mark is the letter R drawn as a pipe.
 
 ## System
-- One purple, #662482, with white and black.
+- One purple, #642382, with white and black.
 - A pipe pattern built from four marks. It can be repeated without end.
 - Logo versions: vertical, horizontal and the icon alone, in full colour and in one colour.
 
