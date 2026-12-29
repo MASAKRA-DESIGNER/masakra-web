@@ -6,7 +6,8 @@ const STYLE={bg:'#000000',line:'rgba(255,255,255,.28)',ink:'#ffffff',mute:'#a6a6
 // režim stránky: barberský generátor (predvolené) alebo hlavný účet pre SOMME menežérku (hlavny/index.html: <html data-mode="hlavny" data-root="../">)
 const MODE=document.documentElement.dataset.mode||'barber',HL=MODE==='hlavny',ROOT=document.documentElement.dataset.root||'';
 // head/big = nadpis, tag = červený štítok, tbl = dni a časy (zmenšia sa, keď sa nezmestia), min = najvyššie miesto, kam smie text siahať
-const FMT={story:{w:1080,h:1920,x:80,top:250,bot:250,head:112,big:112,tag:46,tbl:48,min:900},
+// story: dole len 170 px, nie 250 (Miro 29. 12.: dole bolo prázdno); adresa tak končí na y 1750, nad bublinou s reakciou, ktorú Instagram kreslí od y asi 1770
+const FMT={story:{w:1080,h:1920,x:80,top:250,bot:170,head:112,big:112,tag:46,tbl:48,min:900},
            post:{w:1080,h:1350,x:80,top:80,bot:80,head:104,big:104,tag:42,tbl:44,min:640},
            reels:{w:1080,h:1920,x:80,top:285,bot:365,head:112,big:112,tag:46,tbl:48,min:900}}; // obálka Reels (hlavný účet): plátno story, ale obsah v strede 4:5 (y 285–1635), logo na spodnej hrane mriežky
 // id, názov v zozname, adresa na grafiku (mesto, miesto, zdroj mmgbarbers.sk/kontakt 28. 12.), značka, fotka, výrez post [cx,cy,zoom], výrez story [cx,cy,zoom], hlavy vo fotke [hore,dole]
@@ -151,7 +152,7 @@ let job=0;
 // Pred a Po (podľa šablóny): dve fotky vedľa seba, biela deliaca linka 4 px, červené tagy PRED / PO hore, logo dole; každá fotka má vlastné priblíženie a posun
 function drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm,adrFn){
   const H=F.h,hw=F.w/2,bottom=H-F.bot,ts=F.tag,tcap=ts*.72,tagH=2*tcap;
-  const CTA=CEN&&wantCta(K)?'TU VLOŽ ODKAZ':'',ctaW=540,ctaH=CTA?112:0;
+  const CTA=CEN&&wantCta(K)?'Vlož odkaz':'',ctaH=CTA?112:0;
   [['a',0],['b',hw]].forEach(([k,x0])=>{const ph=pp[k],o=s.pp[k];
     x.save();x.beginPath();x.rect(x0,0,hw,H);x.clip();
     if(ph){const sc=Math.max(hw/ph.width,H/ph.height)*o.z/100,dx=x0+(hw-ph.width*sc)*o.x/100,dy=(H-ph.height*sc)*o.y/100;x.imageSmoothingQuality='high';x.drawImage(ph,dx,dy,ph.width*sc,ph.height*sc)}
@@ -160,7 +161,7 @@ function drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm,adrFn){
   // tmavý prechod dole pre logo
   const ADRP=!HL&&L,g=ADRP?x.createLinearGradient(0,bottom-logoH-H*.18,0,bottom+ADR.gap):x.createLinearGradient(0,H*.66,0,H);for(let i=0;i<=16;i++){const u=i/16;g.addColorStop(u,'rgba(0,0,0,'+(.88*u*u*(3-2*u)).toFixed(3)+')')} // s adresou je plná tma už pri nej, aby sa sivá čítala aj na bielom plášti
   x.fillStyle=g;x.fillRect(0,0,F.w,H);
-  // deliaca linka sa stráca nad logom (alebo nad rámikom na odkaz)
+  // deliaca linka sa stráca nad logom (alebo nad miestom na odkaz)
   const lineEnd=bottom-logoH-40-(CTA?ctaH+72:0),lg=x.createLinearGradient(0,lineEnd-420,0,lineEnd);lg.addColorStop(0,'rgba(255,255,255,1)');lg.addColorStop(1,'rgba(255,255,255,0)');
   x.fillStyle=STYLE.ink;x.fillRect(hw-2,0,4,lineEnd-420);x.fillStyle=lg;x.fillRect(hw-2,lineEnd-420,4,420);
   // tagy PRED / PO na stred polovíc
@@ -168,7 +169,7 @@ function drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm,adrFn){
   const pt=s.tag.split('/').map(t=>t.trim().toUpperCase()); // štítky z poľa (PRED / PO), prázdne = bez štítkov
   [[pt[0]||'',0],[pt[1]||'',hw]].forEach(([tx,x0])=>{if(!tx)return;const tw=x.measureText(tx).width+2*tcap*.9,px=x0+hw/2-tw/2;
     x.fillStyle=STYLE.red;x.fillRect(px,F.top,tw,tagH);x.fillStyle=STYLE.ink;x.font=font(600,ts);x.fillText(tx,px+tcap*.9,F.top+tcap*1.5)});
-  if(CTA){const y=bottom-logoH-72-ctaH;x.save();x.globalAlpha=.5;x.strokeStyle=STYLE.ink;x.lineWidth=3;x.setLineDash([16,12]);x.beginPath();x.roundRect(cxm-ctaW/2+1.5,y+1.5,ctaW-3,ctaH-3,32);x.stroke();x.fillStyle=STYLE.ink;capText(x,CTA,cxm,y+ctaH/2,600,34,'center');x.restore()}
+  if(CTA){const y=bottom-logoH-72-ctaH;drawLink(x,CTA,cxm,y+ctaH/2)}
   // logo dole na stred v oboch formátoch
   if(logo)x.drawImage(logo,cxm-LW/2,bottom-logoH,LW,logoH);else if(mono){const mh=104,mw=mh*mono.width/mono.height;x.drawImage(mono,cxm-mw/2,bottom-mh,mw,mh)}
   adrFn();
@@ -179,6 +180,7 @@ function drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm,adrFn){
   return{c,L,K};
 }
 // jeden riadok „Mesto, miesto“, sivá, aby sa nebila s logom (Miro 28. 12.); 22 px je Mirova výnimka z minima 28 px
+function drawLink(x,t,cx,cy){x.save();x.globalAlpha=.5;x.fillStyle=STYLE.ink;capText(x,t,cx,cy,400,24,'center');x.restore()}
 const ADR={px:22,gap:19};
 // story a Pred a Po: na stred pod logom, na hrane zóny. príspevok (Miro 28. 12.): vpravo na okraji zóny, v línii s logom, ktoré ostáva vľavo dole
 function drawAdr(x,F0,t,cen,up=0){if(!t)return;x.font=font(400,ADR.px);x.textAlign=cen?'center':'right';x.textBaseline='alphabetic';x.fillStyle='#a6a6a6';x.fillText(t,cen?F0.w/2:F0.w-F0.x,F0.h-F0.bot-up)}
@@ -202,8 +204,8 @@ async function draw(){
   const CEN=s.fmt!=='post',cxm=F.w/2;let LW=CEN?290:270, // logo: story 290, post 270 (Miro 23. 12.)
   logoH=logo?LW*logo.height/logo.width:104;
   if(HL&&logo){logoH=CEN?138:128;LW=logoH*logo.width/logo.height} // monogram hlavného účtu: post 128, story a obálka 138
-  // placeholder na IG nálepku s odkazom (Miro 23. 12.): čiarkovaný rámik s oblými rohmi, 50 % krytie, len v story pri termínoch, dnes a víkende
-  const CTA=CEN&&wantCta(K)?'TU VLOŽ ODKAZ':'',ctaPx=34,ctaW=540,ctaH=CTA?112:0,gCta=CTA?64:0;
+  // miesto na IG nálepku s odkazom: voľný pás 112 px a v ňom len malý text, ktorý nálepka celý zakryje (Miro 29. 12.; čiarkovaný rámik spod nej trčal). Len v story, predvolene pri termínoch, dnes a víkende
+  const CTA=CEN&&wantCta(K)?'Vlož odkaz':'',ctaH=CTA?112:0,gCta=CTA?64:0;
   if(id!==job)return;
   if(!ALPHA){x.fillStyle=STYLE.bg;x.fillRect(0,0,F.w,F.h)}
   if(K[0]==='predpo')return drawPP(c,x,F,L,K,logo,mono,LW,logoH,CEN,cxm,()=>drawAdr(x,F0,adr,true));
@@ -297,8 +299,7 @@ async function draw(){
     r.t.forEach((t,j)=>r.label?capText(x,t,tr-(cols-1-j%T.per)*T.col,cy+(j/T.per|0)*T.lh,400,T.px,'right'):capText(x,t,tl+(j%T.per)*T.col,cy+(j/T.per|0)*T.lh,400,T.px,'left'));
     y+=T.hs[i]});
   if(K[5]&&!rows.length){x.fillStyle=STYLE.mute;capText(x,'Sem prídu tvoje časy',CEN?cxm:F.x,y+T.h/2,400,40,CEN?'center':'left');y+=T.h}
-  // story: CTA ako tenký rámik s textom; barber naň položí IG nálepku s odkazom, bez nálepky funguje ako výzva
-  if(CTA){y+=gCta;x.save();x.globalAlpha=.5;x.strokeStyle=STYLE.ink;x.lineWidth=3;x.setLineDash([16,12]);x.beginPath();x.roundRect(cxm-ctaW/2+1.5,y+1.5,ctaW-3,ctaH-3,32);x.stroke();x.fillStyle=STYLE.ink;capText(x,CTA,cxm,y+ctaH/2,600,ctaPx,'center');x.restore();y+=ctaH}
+  if(CTA){y+=gCta;drawLink(x,CTA,cxm,y+ctaH/2);y+=ctaH}
   // logo prevádzky dole (post vľavo, story v strede), bez prevádzky monogram
   const lgx=CEN?cxm-LW/2:F.x;
   if(logo)x.drawImage(logo,lgx,bottom-logoH,LW,logoH);
