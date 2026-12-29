@@ -15,26 +15,30 @@ cover:
   src: 01-logo.webp
   alt: aircomfort logo on dark blue
   ratio: 16-9
+  hold: 1.4
+  loop:
+  - {src: 01-znak.svg, t: 0.8}
+  - {src: 05-vzor.svg, t: 0.7}
+  - {src: 06-reklama.webp, t: 0.7}
+  - {src: 07-aplikacia-a-oznacenie.webp, t: 0.8}
 thumb: 01-logo.webp
 kicker: Air conditioning
 captions: true
 gallery:
-- src: 02-konstrukcia.webp
-  alt: Logo proportions
+- src: 02-stavba-znaku.svg
+  anim: true
+  alt: Construction of the mark and proportions of the logo
   w: 1920
   h: 1080
-  span: 6
-- src: 03-znak.webp
-  alt: Construction of the mark
-  w: 1920
-  h: 1080
-  span: 6
-- src: 05-vzor.webp
+  span: 12
+- src: 05-vzor.svg
+  anim: true
   alt: Pattern built from the mark
   w: 1920
   h: 1080
   span: 12
 - src: 04-farby.webp
+  anim: 04-farby.svg
   alt: Company colours
   w: 1920
   h: 1080

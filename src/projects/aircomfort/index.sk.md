@@ -12,8 +12,7 @@ cover:
   alt: Logo aircomfort na tmavej modrej
 kicker: Klimatizácie
 alts:
-- Proporcie loga
-- Konštrukcia znaku
+- Konštrukcia znaku a proporcie loga
 - Vzor poskladaný zo znaku
 - Firemné farby
 - Ukážka reklamy na produkt
