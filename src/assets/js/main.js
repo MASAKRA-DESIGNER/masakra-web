@@ -174,7 +174,7 @@
   }
   if (reduce) $$('.cs-film video').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
 
-  // ---------- project pages: pictures that build themselves ----------
+  // ---------- pictures that build themselves (project pages, and a project's square on the home page) ----------
   // A picture can have a moving version: an SVG laid over it (data-anim) whose parts carry their own timing, or, for a
   // cover, further pictures stacked on it (data-loop). Both run on one clock and only while they are on screen.
   //   data-dur    length of one pass in seconds         data-from  where a pass starts: a moment that shows the finished picture
@@ -199,7 +199,7 @@
         return { el: el, v: v, p: -1 };
       });
       var turns = $$('[data-r]', root).map(function (el) { return { el: el, v: list(el, 'data-r')[0], p: -1 }; });
-      var t0 = 0, on = false, me;
+      var t0 = 0, at = from, on = false, me;
       function show(t) {          // the picture at second t; only what changed since the last call is written
         var i, j, c, x, p;
         for (i = 0; i < cuts.length; i++) {
@@ -218,12 +218,13 @@
       }
       me = {
         show: show,
-        play: function () { if (on) return; on = true; t0 = 0; running.push(me); if (!clock) { clock = true; w.requestAnimationFrame(tick); } },
+        // It starts where the finished picture is and ends there. `start` 0 skips that wait: the build-up begins at once.
+        play: function (start) { if (on) return; on = true; t0 = 0; at = start == null ? from : start; running.push(me); if (!clock) { clock = true; w.requestAnimationFrame(tick); } },
         stop: function () { if (!on) return; on = false; running.splice(running.indexOf(me), 1); show(from); },
         step: function (now) {
           if (!t0) t0 = now;
           var e = (now - t0) / 1000;
-          if (passes && e >= passes * dur) me.stop(); else show((from + e) % dur);
+          if (passes && e >= passes * dur - (at - from + dur) % dur) me.stop(); else show((at + e) % dur);
         }
       };
       show(from);
@@ -232,12 +233,19 @@
     // It plays while at least half of the picture, or half of the screen's height, shows it, and starts over when it comes back.
     var eye = new IntersectionObserver(function (entries) {
       entries.forEach(function (x) {
-        var el = x.target, vh = x.rootBounds ? x.rootBounds.height : w.innerHeight;
+        var el = x.target, vh = x.rootBounds ? x.rootBounds.height : w.innerHeight, was = el._see;
         el._see = x.isIntersecting && (x.intersectionRatio >= 0.5 || x.intersectionRect.height >= vh * 0.5);
-        if (el._line) { if (el._see) el._line.play(); else el._line.stop(); }
+        if (el._line && el._see !== was) { if (el._see) el._line.play(); else el._line.stop(); }
       });
     }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6] });
-    function ready(el, root) { el._line = timeline(root); if (el._see) el._line.play(); }
+    // A picture inside a link plays once more when the pointer comes over the link, from its first second, so it answers at once.
+    var hover = !!(w.matchMedia && w.matchMedia('(hover: hover)').matches);
+    function ready(el, root) {
+      var link = hover && el.closest ? el.closest('a') : null;
+      el._line = timeline(root);
+      if (el._see) el._line.play();
+      if (link) link.addEventListener('mouseenter', function () { el._line.play(0); });
+    }
     // --px = how many of the drawing's own units one screen pixel covers; a hairline uses it so it never gets thinner than the screen can show.
     var drawings = [];
     function unit(svg) {

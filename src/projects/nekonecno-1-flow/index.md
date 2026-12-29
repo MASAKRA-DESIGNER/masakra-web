@@ -17,13 +17,7 @@ cover:
   src: 01-titulka.webp
   alt: Rytmus wearing the RECORDS logo on a hoodie
   ratio: 16-9
-wall:
-  big: 01-titulka.webp
-  a: 05-vzor.webp
-  b: 06-tabula.webp
-  bg: '#BE9F56'
-  fg: '#000000'
-  kicker: Record label of the rapper Rytmus
+kicker: Record label of the rapper Rytmus
 captions: true
 gallery:
 - src: 02-skladba-loga.webp

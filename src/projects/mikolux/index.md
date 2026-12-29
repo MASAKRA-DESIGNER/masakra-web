@@ -18,13 +18,7 @@ cover:
   alt: MIKOLUX logo on a violet gradient
   ratio: 16-9
 thumb: m01-logo.webp
-wall:
-  big: m01-logo.webp
-  a: m05-vzor.webp
-  b: m07-citylight.webp
-  bg: '#17163E'
-  fg: '#FFFFFF'
-  kicker: Air conditioning, pumps, photovoltaics
+kicker: Air conditioning, pumps, photovoltaics
 captions: true
 gallery:
 - src: m04-prudenie.webp

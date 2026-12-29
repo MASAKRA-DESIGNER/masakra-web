@@ -10,8 +10,7 @@ scope:
 summary: Identita pre firmu, ktorá dodáva klimatizácie. Znak s presnou konštrukciou, studená tyrkysová na tmavej modrej a manuál, ktorý ukazuje, ako ich používať.
 cover:
   alt: Logo aircomfort na tmavej modrej
-wall:
-  kicker: Klimatizácie
+kicker: Klimatizácie
 alts:
 - Proporcie loga
 - Konštrukcia znaku

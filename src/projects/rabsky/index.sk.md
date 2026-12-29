@@ -10,8 +10,7 @@ scope:
 summary: Nové logo pre firmu, ktorá robí vodu a kúrenie vyše 30 rokov. Pôvodné logo bolo zložité a zastarané. Nové tvorí jeden znak v jednej farbe.
 cover:
   alt: Logo RABSKÝ na fialovej
-wall:
-  kicker: Voda a kúrenie · vyše 30 rokov na trhu
+kicker: Voda a kúrenie · vyše 30 rokov na trhu
 alts:
 - Nové logo vedľa pôvodného
 - Varianty loga vo farbe a v jednej farbe

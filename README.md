@@ -16,10 +16,14 @@ Web MASAKRA: statický web, ktorý sa skladá z jednoduchých textových súboro
 
 ## Domovská stránka
 - Úvod: nadpis `h1` v `texts.json` (každý riadok zvlášť). Showreel je v `src/assets/media` vo viacerých šírkach, `reel-1280.mp4`, `reel-1920.mp4`, `reel-2560.mp4` a `reel-3840.mp4`; stránka si vyberie najmenší, ktorý vyplní body daného displeja (na Macu s dvojnásobnou hustotou je to 2560 alebo 3840). Úvodný obrázok je `reel-poster.jpg` (2560 × 1440). Ďalšiu šírku stačí pridať ako `reel-<šírka>.mp4`.
-- Identity firiem: poradie je v `site.json` v zozname `walls`. Projekt musí mať v `index.md` blok `wall:` (big, a, b = tri obrázky, bg a fg = farby pásu, kicker = krátky popis).
+- Práce: jeden projekt = jeden štvorec, pod ním názov, krátky popis a čierny štvorec so šípkou. Celý blok je odkaz na stránku projektu.
+- Štvorec projektu je súbor `stvorec.svg` (logo vo vektoroch) alebo `stvorec.webp` (obrázok, 720 × 720 px) v priečinku projektu. Build si ho nájde sám. Keď chýba, oreže sa na štvorec `thumb.webp` alebo cover.
+- Keď `stvorec.svg` nesie časovanie (`data-dur` a ďalšie atribúty, popis je nižšie v časti o animáciách), štvorec sa na domovskej stránke prehrá: raz, keď príde do záberu, a znova po nabehnutí myšou. V pokoji, bez skriptov a pri vypnutých animáciách ukazuje hotové logo.
+- Identity firiem: poradie je v `site.json` v zozname `featured`. Krátky popis pod názvom je `kicker:` v `index.md` (anglicky) a v `index.sk.md` (slovensky), spolupráca sa doplní z `agency:`. Štvorce sú na počítači tri v rade; keď počet nevyjde, prvé rady majú po dvoch väčších. Na mobile je jeden pod druhým.
+- Štvorce identít sa generujú z vektorových logomanuálov, vo verzii loga, ktorú manuál určuje pre tmavé alebo farebné pozadie: `stvorce.py` (Rabský, MIKOLUX, aircomfort, Nekonečno & 1 Flow, zatiaľ statické) a `drevotech.py` (DREVOTECH: mriežka sa nakreslí, znak sa obtiahne a vyplní, názov sa napíše). Štvorce ostatných projektov sú orezy ich vlastných obrázkov: `stvorce_obrazky.py`.
 - Ďalšie identity: zoznam `identities` v `site.json`, obrázky `src/assets/media/id/<slug>-a.webp` (logo) a `-b.webp` (vzor), 960 × 540 px.
 - Logá z titulných strán logomanuálov (showreel, dlaždice `-a.webp`, úvodné obrázky identít) sú bez textu „LOGO MANUÁL“ pod logom a logo je v strede obrázka. Text sa odstraňuje vo vektorovom PDF, nie retušou.
-- Ďalšie projekty: všetky ostatné projekty podľa `order`. Náhľad je `thumb.webp` v priečinku projektu (800 × 600 px), inak cover.
+- Ďalšie projekty: všetky ostatné projekty podľa `order`, menšie štvorce (päť v rade, na tablete tri, na mobile dva). Pod názvom je `tag`.
 - Telefón sa ukáže v kontakte, keď sa doplní `phone` v `site.json`.
 - Formulár nič neposiela sám: poskladá text a otvorí e-mailový program návštevníka.
 
@@ -38,7 +42,7 @@ Web MASAKRA: statický web, ktorý sa skladá z jednoduchých textových súboro
 - Obrázok v galérii môže mať pohyblivú verziu: `anim: <súbor>.svg`, alebo `anim: true`, keď je obrázkom priamo to SVG. SVG sa položí cez obrázok a hrá, kým je aspoň z polovice na obrazovke; pri návrate začne odznova. Bez skriptov a pri vypnutých animáciách ostáva obrázok. Otvorené samostatne musí SVG ukazovať hotový obrázok.
 - Časovanie si SVG nesie v atribútoch. Na koreni `data-dur` (dĺžka slučky v sekundách) a `data-from` (kde sa začína: moment, v ktorom je vidno hotový obrázok). Na častiach `data-a="od,do"` (časť je vidno len medzi týmito sekundami, tvrdý strih; čo má byť v pokoji skryté, dostane aj `visibility="hidden"`), `data-d="od,do,dĺžka"` (čiara sa nakreslí) a `data-r="od,do,cx,cy,stupne"` (časť sa otočí okolo bodu). Hodnoty `id` v SVG musia byť jedinečné v rámci celej stránky. Tenká čiara môže použiť `var(--px)`: koľko jednotiek kresby pripadá na jeden bod obrazovky.
 - `cover.loop`: zoznam obrázkov (`src`, `t` v sekundách), ktoré sa po úvodnom obrázku vystriedajú v tvrdých strihoch. `cover.hold` je čas samotného úvodného obrázka (predvolene 1,4 s), `cover.passes` počet prechodov (predvolene 2); potom slučka zastane na úvodnom obrázku a znova sa pustí, keď sa naň návštevník vráti. Obrázky slučky sa načítajú až po načítaní stránky.
-- Animácie DREVOTECH (`02-znak.svg`, `04-vzor.svg`, `03-farby.svg`, `01-znak.svg`) nie sú kreslené ručne: generuje ich skript `drevotech.py` z vektorového logomanuálu, časy sa menia v ňom.
+- Animácie DREVOTECH (`02-znak.svg`, `04-vzor.svg`, `03-farby.svg`, `01-znak.svg` a štvorec `stvorec.svg`) nie sú kreslené ručne: generuje ich skript `drevotech.py` z vektorového logomanuálu, časy sa menia v ňom.
 - `results:` (value, label): výsledky v číslach pod galériou. Len overené čísla.
 
 ## Nový projekt

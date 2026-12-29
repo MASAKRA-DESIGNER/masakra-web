@@ -11,8 +11,7 @@ scope:
 summary: Identita pre hudobné vydavateľstvo Rytmusa. V logu sú symbol nekonečna, jednotka a slovo FLOW poskladané do tvaru koruny. Písmená FLOW sú nakreslené ako pôdorysy bytoviek, lebo značka má začiatky na sídlisku.
 cover:
   alt: Rytmus s logom línie RECORDS na mikine
-wall:
-  kicker: Hudobné vydavateľstvo Rytmusa
+kicker: Hudobné vydavateľstvo Rytmusa
 alts:
 - "Z čoho je logo: symbol nekonečna, číslo 1, slovo FLOW a kráľovská koruna"
 - Písmená FLOW a ich mriežka

@@ -17,13 +17,7 @@ cover:
   alt: RABSKÝ logo on purple
   ratio: 16-9
 thumb: 01-logo.webp
-wall:
-  big: 02-pred-a-po.webp
-  a: 01-logo.webp
-  b: 06-vzor.webp
-  bg: '#662482'
-  fg: '#FFFFFF'
-  kicker: Plumbing and heating · more than 30 years on the market
+kicker: Plumbing and heating · more than 30 years on the market
 captions: true
 gallery:
 - src: 02-pred-a-po.webp

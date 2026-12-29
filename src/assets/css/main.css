@@ -121,24 +121,32 @@ button.chip:hover,button.chip:focus-visible{background:var(--volt);color:var(--b
 .sec-head .lbl{grid-column:1/-1}
 .sec-head .h2{grid-column:1/span 7}
 .sec-head .lead{grid-column:8/-1;max-width:30em}
-.walls{display:grid;gap:clamp(36px,5vw,80px);max-width:2400px;margin:0 auto}
-.wall{display:block;text-decoration:none;color:var(--w-fg);background:var(--w-bg)}
 .tile{position:relative;overflow:hidden;background:#111}
-.wall-grid{display:grid;grid-template-columns:2fr 1fr}
-.wall-grid .tile{aspect-ratio:16/9}
-.wall-grid .tile.big{grid-row:1/span 2;aspect-ratio:auto}
-.wall-grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.wall-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px 24px;padding:clamp(16px,2vw,30px) var(--pad) clamp(18px,2.2vw,32px)}
-.wall-name{font-size:clamp(34px,5vw,84px);line-height:1;letter-spacing:-.045em;font-weight:600}
-.wall-kicker{grid-column:1;font-size:clamp(15px,1.25vw,19px);line-height:1.4}
-.wall-credit::before{content:'·';margin:0 .55em}
-.wall-go{grid-column:2;grid-row:1/span 2;font-size:15px;font-weight:500;white-space:nowrap}
-.wall-go span{display:inline-block;transition:transform .34s var(--ease)}
+/* One project is one square, its name and an arrow. The whole block is the link. */
+.tiles{display:grid}
+.tiles.lg{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(34px,3.6vw,60px) clamp(12px,1.4vw,24px)}
+.tiles.lg>li{grid-column:span 2}
+.tiles.lg>li.w3{grid-column:span 3}
+.tiles.sm{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(26px,2.8vw,44px) 16px}
+.pj{display:block;text-decoration:none}
+.pj-img{position:relative;aspect-ratio:1;overflow:hidden;background:#111}
+.pj-img>img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.pj-cap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:start;margin-top:14px}
+.pj-name{font-size:clamp(22px,2.3vw,38px);line-height:1.05;letter-spacing:-.035em;font-weight:600;padding-top:.08em}
+.pj-go{display:grid;place-items:center;width:clamp(32px,2.7vw,40px);aspect-ratio:1;background:var(--black);color:var(--white)}
+.pj-go svg{width:16px;height:16px;transition:transform .34s var(--ease)}
+.pj-note{grid-column:1/-1;margin-top:8px;color:var(--stone);font-size:16px;line-height:1.4}
+.pj-credit{display:block}
+.tiles.sm .pj-cap{column-gap:10px;margin-top:10px}
+.tiles.sm .pj-name{font-size:17px;line-height:1.3;letter-spacing:-.01em;padding-top:.15em}
+.tiles.sm .pj-go{width:28px}
+.tiles.sm .pj-go svg{width:13px;height:13px}
+.tiles.sm .pj-note{margin-top:2px;font-size:14px}
+.pj:active .pj-go{background:var(--volt);color:var(--black)}
 @media (hover:hover){
-  .wall:hover .wall-bar{background:var(--w-fg);color:var(--w-bg)}
-  .wall:hover .wall-go span{transform:translateX(6px)}
+  .pj:hover .pj-go,.pj:focus-visible .pj-go{background:var(--volt);color:var(--black)}
+  .pj:hover .pj-go svg,.pj:focus-visible .pj-go svg{transform:translateX(3px)}
 }
-.wall:focus-visible{outline-offset:-6px;outline-width:3px}
 .sub{margin-top:clamp(72px,9vw,136px)}
 .sub-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 32px;flex-wrap:wrap;border-top:1px solid var(--black);padding-top:16px;margin-bottom:clamp(20px,2.4vw,36px)}
 .hint{max-width:36em;color:var(--stone);font-size:16px;line-height:1.45}
@@ -151,19 +159,10 @@ button.chip:hover,button.chip:focus-visible{background:var(--volt);color:var(--b
 .id-cap{display:flex;flex-direction:column;margin-top:10px;font-size:15px;line-height:1.4}
 .id-cap b{font-weight:600;font-size:17px;letter-spacing:-.01em}
 .id-cap span{color:var(--stone)}
-.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(26px,2.8vw,44px) 16px}
-.card{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none}
-.card-img{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#111}
-.card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.card-t{margin-top:10px;font-weight:600;font-size:17px;line-height:1.3;letter-spacing:-.01em}
-.card-s{color:var(--stone);font-size:14px;line-height:1.4}
-.card:hover .card-t,.card:focus-visible .card-t{background:var(--volt);box-shadow:-4px 0 0 var(--volt),4px 0 0 var(--volt)}
 
 /* Volt planes that cover an image and close into its bottom right corner, where the logo keeps its square */
-.rv [data-rv] .tile::after,.rv [data-rv] .flip::after,.rv [data-rv] .card-img::after{content:'';position:absolute;z-index:2;inset:0;background:var(--volt);clip-path:inset(0);transition:clip-path .62s var(--ease);transition-delay:calc(var(--i,0)*45ms)}
-.rv [data-rv].in .tile::after,.rv [data-rv].in .flip::after,.rv [data-rv].in .card-img::after{clip-path:inset(100% 0 0 100%)}
-.rv .wall-grid .tile:nth-child(2)::after{transition-delay:.09s}
-.rv .wall-grid .tile:nth-child(3)::after{transition-delay:.18s}
+.rv [data-rv] .tile::after,.rv [data-rv] .flip::after,.rv [data-rv] .pj-img::after{content:'';position:absolute;z-index:2;inset:0;background:var(--volt);clip-path:inset(0);transition:clip-path .62s var(--ease);transition-delay:calc(var(--i,0)*45ms)}
+.rv [data-rv].in .tile::after,.rv [data-rv].in .flip::after,.rv [data-rv].in .pj-img::after{clip-path:inset(100% 0 0 100%)}
 .rv .ref-media .tile:nth-child(2)::after{transition-delay:.09s}
 
 /* ---------- home: offer ---------- */
@@ -267,7 +266,7 @@ select.fi option{color:#000;background:#fff}
 .media>img{width:100%;height:100%;object-fit:cover}
 .r-4-3{aspect-ratio:4/3}.r-4-5{aspect-ratio:4/5}.r-16-9{aspect-ratio:16/9}.r-1-1{aspect-ratio:1/1}.r-3-2{aspect-ratio:3/2}.r-9-16{aspect-ratio:9/16}.r-8-3{aspect-ratio:8/3}
 .media.natural img{height:auto}
-.media>svg{position:absolute;top:0;left:0;width:100%;height:100%}
+[data-anim]>svg{position:absolute;top:0;left:0;width:100%;height:100%}
 .media[data-loop]>img~img{position:absolute;top:0;left:0}
 .media>img[hidden]{display:none}
 .media.vid video{width:100%;height:100%;object-fit:cover}
@@ -311,7 +310,7 @@ select.fi option{color:#000;background:#fff}
 
 /* ---------- tablet ---------- */
 @media (max-width:1100px){
-  .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tiles.sm{grid-template-columns:repeat(3,minmax(0,1fr))}
   .ref-media{grid-column:7/-1}
   .contact-grid{grid-template-columns:1fr}
   .direct{border-top:1px solid var(--line-d);padding-top:20px;width:100%}
@@ -330,14 +329,8 @@ select.fi option{color:#000;background:#fff}
   .hero-cta{gap:10px}
   .clients{font-size:13px;gap:4px 16px}
   .sec-head .h2,.sec-head .lead{grid-column:1/-1}
-  .wall-grid{grid-template-columns:1fr 1fr}
-  .wall-grid .tile.big{grid-column:1/-1;grid-row:auto;aspect-ratio:16/9}
-  .wall-bar{grid-template-columns:1fr}
-  .wall-go{grid-column:1;grid-row:auto;margin-top:10px}
-  .wall-credit{display:block}
-  .wall-credit::before{content:none}
+  .tiles.sm{column-gap:12px;row-gap:26px}
   .ids{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
-  .cards{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
   .scope{grid-template-columns:1fr}
   .scope li{grid-template-columns:1fr;padding:16px 0}
   .steps,.pillars{grid-template-columns:1fr}
@@ -359,6 +352,14 @@ select.fi option{color:#000;background:#fff}
   .gallery .s3,.gallery .s4{grid-column:span 6 !important}
   .results{grid-template-columns:1fr}
 }
+/* the work listing in one column: every identity gets the full width, other projects sit in pairs */
+@media (max-width:600px){
+  .tiles.lg{grid-template-columns:minmax(0,1fr);row-gap:34px}
+  .tiles.lg>li,.tiles.lg>li.w3{grid-column:auto}
+  .tiles.lg .pj-name{font-size:26px}
+  .tiles.lg .pj-go{width:40px}
+  .tiles.sm{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media (max-width:380px){
   .btn{height:48px;padding:0 18px 0 40px}
   .btn::before{clip-path:inset(calc(50% - 4px) calc(100% - 26px) calc(50% - 4px) 18px)}
@@ -369,7 +370,7 @@ select.fi option{color:#000;background:#fff}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none !important;animation:none !important}
-  .rv [data-rv] .tile::after,.rv [data-rv] .flip::after,.rv [data-rv] .card-img::after{content:none}
+  .rv [data-rv] .tile::after,.rv [data-rv] .flip::after,.rv [data-rv] .pj-img::after{content:none}
 }
 @media print{
   .hdr,.win,.wordmark,.form-actions{display:none}

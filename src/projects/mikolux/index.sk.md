@@ -10,8 +10,7 @@ scope:
 summary: Identita pre firmu, ktorá montuje klimatizácie, čerpadlá a fotovoltiku. Vzduch, voda a slnko sú nakreslené ako jedna plynulá línia a tá nesie celý systém.
 cover:
   alt: Logo MIKOLUX na fialovom prechode
-wall:
-  kicker: Klimatizácie, čerpadlá, fotovoltika
+kicker: Klimatizácie, čerpadlá, fotovoltika
 alts:
 - Prúdenie energie, vzduch, voda a slnko v jednej línii
 - Proporcie loga

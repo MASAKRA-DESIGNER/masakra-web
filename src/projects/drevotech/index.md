@@ -24,13 +24,7 @@ cover:
   - {src: 06-web.webp, t: 0.8}
   - {src: 09-dom.webp, t: 0.8}
 thumb: 01-logo.webp
-wall:
-  big: 01-logo.webp
-  a: 04-vzor.webp
-  b: 09-dom.webp
-  bg: '#FF3C00'
-  fg: '#000000'
-  kicker: Windows and doors · more than 30 years on the market
+kicker: Windows and doors · more than 30 years on the market
 captions: true
 gallery:
 - src: 02-znak.svg

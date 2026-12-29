@@ -10,8 +10,7 @@ scope:
 summary: Identita pre výrobcu okien a dverí, ktorý je na trhu vyše 30 rokov. Jeden znak, jedna oranžová a manuál, podľa ktorého vyzerajú rovnako na webe, v reklame aj na výrobku.
 cover:
   alt: Logo DREVOTECH na čiernej
-wall:
-  kicker: Okná a dvere · vyše 30 rokov na trhu
+kicker: Okná a dvere · vyše 30 rokov na trhu
 alts:
 - Znak a jeho konštrukcia
 - Vzor poskladaný zo znaku

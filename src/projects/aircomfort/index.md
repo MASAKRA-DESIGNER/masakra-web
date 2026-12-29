@@ -16,13 +16,7 @@ cover:
   alt: aircomfort logo on dark blue
   ratio: 16-9
 thumb: 01-logo.webp
-wall:
-  big: 01-logo.webp
-  a: 05-vzor.webp
-  b: 08-lad.webp
-  bg: '#00C3D2'
-  fg: '#001928'
-  kicker: Air conditioning
+kicker: Air conditioning
 captions: true
 gallery:
 - src: 02-konstrukcia.webp

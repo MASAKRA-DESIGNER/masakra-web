@@ -88,6 +88,9 @@ function loadProjects() {
     if (PROD && data.draft) continue;
     const p = { slug, ...data, body: content, i18n: {} };
     if (!p.thumb && fs.existsSync(path.join(dir, slug, 'thumb.webp'))) p.thumb = 'thumb.webp';
+    // The project's square on the home page: stvorec.svg (a logo; when it carries timing, the page script plays it) or stvorec.webp.
+    if (!p.square) p.square = ['stvorec.svg', 'stvorec.webp'].find((f) => fs.existsSync(path.join(dir, slug, f)));
+    p.squareMoves = !!p.square && p.square.endsWith('.svg') && /^<svg[^>]*\sdata-dur=/.test(fs.readFileSync(path.join(dir, slug, p.square), 'utf8'));
     for (const lang of Object.keys(LANGS)) {
       const f = path.join(dir, slug, `index.${lang}.md`);
       if (fs.existsSync(f)) { const tr = matter(fs.readFileSync(f, 'utf8')); p.i18n[lang] = { ...tr.data, body: tr.content }; }
@@ -103,7 +106,6 @@ function loc(p) {
   if (!tr) return p;
   const out = { ...p, ...tr };
   if (tr.cover) out.cover = { ...p.cover, ...tr.cover };
-  if (tr.wall) out.wall = { ...p.wall, ...tr.wall };
   if (tr.alts && p.gallery) out.gallery = p.gallery.map((g, i) => (tr.alts[i] ? { ...g, alt: tr.alts[i] } : g));
   if (!tr.body || !tr.body.trim()) out.body = p.body;
   return out;
@@ -147,8 +149,8 @@ function srcset(slug, file, url, sizes) {
   return ` srcset="${all.map(([w, f]) => `${url}${esc(f)} ${w}w`).join(', ')}" sizes="${sizes}"`;
 }
 // How wide a picture is on the page, for `sizes`. The numbers follow main.css: pages stop growing at 2400 px, the gallery
-// has 12 columns with a 16 px gap and 16 px at the sides (10 px and 10 px on a phone, where only spans 3 and 4 sit in pairs),
-// a wall on the home page is two thirds and one third. They are rounded slightly down, because a browser that is told a
+// has 12 columns with a 16 px gap and 16 px at the sides (10 px and 10 px on a phone, where only spans 3 and 4 sit in pairs).
+// They are rounded slightly down, because a browser that is told a
 // width even a fraction too large skips a file that fits exactly and takes the next, larger one.
 const down = (n) => Math.floor(n * 10) / 10;
 const up = (n) => Math.ceil(n * 10) / 10;
@@ -159,9 +161,6 @@ function sizesOfSpan(span) {
   const cut = up((208 * span) / 12 - (span - 1) * 16);   // 208 = 2 × 16 px sides + 11 × 16 px gaps
   return `(max-width: 760px) ${phone}, (min-width: 2400px) ${down((2192 * span) / 12 + (span - 1) * 16)}px, calc(${down((span / 12) * 100)}vw - ${cut}px)`;
 }
-const sizesOfWall = (big) => (big ? '(max-width: 760px) 100vw, (min-width: 2400px) 1600px, 66.6vw' : '(max-width: 760px) 50vw, (min-width: 2400px) 800px, 33.3vw');
-const stem = (f) => String(f || '').replace(/\.\w+$/, '');   // a picture can be in the gallery as .svg and on a wall as .webp
-const altOf = (p, src) => (p.gallery || []).find((g) => stem(g.src) === stem(src))?.alt || (p.cover?.src === src ? p.cover.alt : '') || p.title;
 function media(img, ratio, loop) {
   const r = 'r-' + (img?.ratio || ratio || '16-9');
   return `<div class="media ${r}"${loop ? loop.attrs : ''}><img src="${esc(img.src)}"${img.set || ''} alt="${esc(img.alt || '')}" loading="lazy" decoding="async">${loop ? loop.frames : ''}</div>`;
@@ -313,24 +312,28 @@ function homePage(projects) {
   const page = 'index.html';
   const img = (p, f) => `${root}work/${p.slug}/${esc(f)}`;
 
-  const walls = (site.walls || []).map((slug) => projects.find((p) => p.slug === slug)).filter((p) => p && p.wall);
-  const others = projects.filter((p) => !walls.includes(p));
-  const tile = (p, f, cls) => `<div class="tile${cls}"><img src="${img(p, f)}"${srcset(p.slug, f, `${root}work/${p.slug}/`, sizesOfWall(!!cls))} alt="${esc(altOf(p, f))}" width="1920" height="1080" loading="lazy" decoding="async"></div>`;
-  const wallHtml = walls.map((p) => {
-    const w = p.wall;
-    return `<a class="wall" href="${base}work/${p.slug}.html" style="--w-bg:${esc(w.bg)};--w-fg:${esc(w.fg)}" data-rv>
-<div class="wall-grid">
-${tile(p, w.big, ' big')}
-${tile(p, w.a, '')}
-${tile(p, w.b, '')}
+  // Work: one project is one square, its name and an arrow, and the whole block is the link. A square is the file stvorec.svg
+  // or stvorec.webp in the project's folder (without one, the thumbnail or the cover is cut to a square).
+  const ARROW = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2 8h11.2M8.6 3.4 13.2 8l-4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+  const featured = (site.featured || []).map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean);
+  const others = projects.filter((p) => !featured.includes(p));
+  const square = (p) => {
+    const f = p.square || p.thumb || p.cover.src;
+    const side = !p.square ? 0 : f.endsWith('.svg') ? 1080 : webpWidth(path.join(SRC, 'projects', p.slug, f));
+    return `<div class="pj-img"${p.squareMoves ? ` data-anim="${img(p, f)}"` : ''}><img src="${img(p, f)}" alt=""${side ? ` width="${side}" height="${side}"` : ''} loading="lazy" decoding="async"></div>`;
+  };
+  const item = (p, h, note, cls, i) => `<li${cls ? ` class="${cls}"` : ''} style="--i:${i}" data-rv><a class="pj" href="${base}work/${p.slug}.html">
+${square(p)}
+<div class="pj-cap">
+<${h} class="pj-name">${t(p.title)}</${h}>
+<span class="pj-go">${ARROW}</span>
+<p class="pj-note">${note}</p>
 </div>
-<div class="wall-bar">
-<h3 class="wall-name">${t(p.title)}</h3>
-<p class="wall-kicker">${t(w.kicker || p.industry || '')}${p.agency ? `<span class="wall-credit">${t(`${L.with} ${p.agency}`)}</span>` : ''}</p>
-<span class="wall-go">${t(L.wallMore)} <span aria-hidden="true">→</span></span>
-</div>
-</a>`;
-  }).join('\n');
+</a></li>`;
+  // The identities sit three in a row. When the count leaves one or two over, the first rows take two larger squares each.
+  const wide = featured.length % 3 === 2 ? 2 : featured.length % 3 === 1 ? 4 : 0;
+  const lead = featured.map((p, i) => item(p, 'h3', `${t(p.kicker || p.industry || '')}${p.agency ? `<span class="pj-credit">${t(`${L.with} ${p.agency}`)}</span>` : ''}`, i < wide ? 'w3' : '', i < wide ? i % 2 : (i - wide) % 3)).join('\n');
+  const rest = others.map((p, i) => item(p, 'h4', t(p.tag || p.category || ''), '', i % 5)).join('\n');
 
   const ids = (site.identities || []).map((x, i) => `<li class="id" style="--i:${i}">
 <div class="flip" data-flip>
@@ -339,12 +342,6 @@ ${tile(p, w.b, '')}
 </div>
 <p class="id-cap"><b>${t(x.name)}</b><span>${t(x[LANG] || '')}</span></p>
 </li>`).join('\n');
-
-  const cards = others.map((p, i) => `<li style="--i:${i % 5}"><a class="card" href="${base}work/${p.slug}.html">
-<div class="card-img"><img src="${img(p, p.thumb || p.cover.src)}" alt="" width="800" height="600" loading="lazy" decoding="async"></div>
-<b class="card-t">${t(p.title)}</b>
-<span class="card-s">${t(p.tag || p.category || '')}</span>
-</a></li>`).join('\n');
 
   const clients = site.clients.map((c) => `<li>${t(c)}</li>`).join('');
   const scope = L.scope.map(([h, p]) => `<li><b>${t(h)}</b><span>${t(p)}</span></li>`).join('\n');
@@ -404,8 +401,10 @@ ${header(root, base, true, page)}
 <h2 class="h2">${hl(L.workTitle)}</h2>
 <p class="lead">${t(L.workLead)}</p>
 </div>
-<div class="walls">
-${wallHtml}
+<div class="wrap">
+<ul class="tiles lg">
+${lead}
+</ul>
 </div>
 <div class="wrap sub">
 <div class="sub-head"><h3 class="h3">${hl(L.idsTitle)}</h3><p class="hint">${t(L.idsHint)}</p></div>
@@ -415,8 +414,8 @@ ${ids}
 </div>
 <div class="wrap sub">
 <div class="sub-head"><h3 class="h3">${hl(L.otherTitle)}</h3><p class="hint">${t(L.otherLead)}</p></div>
-<ul class="cards" data-rv>
-${cards}
+<ul class="tiles sm">
+${rest}
 </ul>
 </div>
 </section>
