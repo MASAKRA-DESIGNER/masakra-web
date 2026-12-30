@@ -33,6 +33,36 @@ gallery:
   w: 2400
   h: 2400
   span: 6
+# Garnier Collective for the Planet (2026): a selection from the event's own page (src/projects/garnier-collective),
+# which is hidden for now. The six files are copies; the originals stay in that folder.
+- video: 15-garnier-collective-system.mp4
+  poster: 15-garnier-collective-system.webp
+  alt: "Garnier Collective for the Planet: the pinstripe system builds itself"
+  span: 6
+- src: 16-garnier-collective-invitation.webp
+  alt: "Garnier Collective for the Planet: invitation"
+  ratio: 1-1
+  span: 6
+- src: 17-garnier-collective-plinth.webp
+  alt: "Garnier Collective for the Planet: plinth"
+  w: 1024
+  h: 1536
+  span: 3
+- src: 18-garnier-collective-table-card.webp
+  alt: "Garnier Collective for the Planet: table card"
+  w: 1024
+  h: 1536
+  span: 3
+- src: 19-garnier-collective-wayfinding.webp
+  alt: "Garnier Collective for the Planet: wayfinding"
+  w: 1024
+  h: 1536
+  span: 3
+- src: 20-garnier-collective-bag.webp
+  alt: "Garnier Collective for the Planet: drawstring bag"
+  w: 1024
+  h: 1536
+  span: 3
 - src: 06-loreal-bounce-up-bar.webp
   alt: L'Oréal Paris Bounce Up Bar
   w: 2400
@@ -93,10 +123,11 @@ Launch kits, event worlds and printed matter for L'Oréal brands entering the Sl
 - PR boxes and seeding kits: NYX Smushy, Garnier, Revitalift Laser, Elseve Growth Booster, Essie, Maybelline Skytubes
 - Packaging dielines ready for production
 - Event identities: L'Oréal Paris Bounce Up Bar, L'Oréal Awards, Lancôme 90th anniversary
+- Event system for Garnier Collective for the Planet (2026): one green pinstripe frame on invitations, wayfinding, plinths, table cards and merch
 - Invitations and social formats for HUGO Nights (Hugo Boss)
 
 ## Partners
-Developed with AMI Communications (Slovakia) and WS Czech (Czech Republic).
+Developed with AMI Communications (Slovakia) and WS Czech (Czech Republic). The Garnier Collective for the Planet event was organised by AMI Communications; its mark belongs to Garnier.
 
 ## Craft
 Production-ready files on launch timelines measured in days.

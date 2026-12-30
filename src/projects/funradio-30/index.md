@@ -1,5 +1,7 @@
 ---
 title: FUNRADIO 30
+# Taken off the live site on 30 Dec 2026, when the site was narrowed to nine projects. Delete the line `hidden: true` to bring the page back.
+hidden: true
 order: 8
 category: Anniversary merch
 tag: Merch · Media

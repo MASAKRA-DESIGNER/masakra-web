@@ -1,5 +1,7 @@
 ---
 title: HELFEST 2025
+# Taken off the live site on 30 Dec 2026, when the site was narrowed to nine projects. Delete the line `hidden: true` to bring the page back.
+hidden: true
 order: 2
 category: Festival identity
 tag: Festival · Identity

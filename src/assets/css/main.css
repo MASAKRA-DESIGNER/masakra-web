@@ -128,6 +128,7 @@ button.chip:hover,button.chip:focus-visible{background:var(--volt);color:var(--b
 .tiles.lg>li{grid-column:span 2}
 .tiles.lg>li.w3{grid-column:span 3}
 .tiles.sm{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(26px,2.8vw,44px) 16px}
+.tiles.sm.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .pj{display:block;text-decoration:none}
 .pj-img{position:relative;aspect-ratio:1;overflow:hidden;background:#111}
 .pj-img>img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
@@ -346,6 +347,7 @@ select.fi option{color:#000;background:#fff}
   .clients{font-size:13px;gap:4px 16px}
   .sec-head .h2,.sec-head .lead{grid-column:1/-1}
   .tiles.sm{column-gap:12px;row-gap:26px}
+  .tiles.sm.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ids{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
   .scope{grid-template-columns:1fr}
   .scope li{grid-template-columns:1fr;padding:16px 0}

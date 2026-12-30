@@ -1,5 +1,9 @@
 ---
 title: "Garnier: Collective for the Planet"
+# Taken off the live site on 30 Dec 2026, when the site was narrowed to nine projects. Delete the line `hidden: true` to bring the page back.
+hidden: true
+# `moved`: a selection of this work is on the L'Oréal Group page now, so the old address leads there.
+moved: loreal-group
 order: 2.5
 category: Event identity
 tag: Event · Sustainability

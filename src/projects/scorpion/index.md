@@ -1,5 +1,7 @@
 ---
 title: "Scorpion: Patrik Záděra"
+# Taken off the live site on 30 Dec 2026, when the site was narrowed to nine projects. Delete the line `hidden: true` to bring the page back.
+hidden: true
 order: 9
 category: Fighter merch
 tag: Fight apparel

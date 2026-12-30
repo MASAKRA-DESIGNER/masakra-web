@@ -23,7 +23,7 @@ Web MASAKRA: statický web, ktorý sa skladá z jednoduchých textových súboro
 - Štvorce identít sa generujú z vektorových logomanuálov, vo verzii loga, ktorú manuál určuje pre tmavé alebo farebné pozadie: `stvorce.py` (Rabský, MIKOLUX, aircomfort, Nekonečno & 1 Flow) a `drevotech.py` (DREVOTECH). Každý štvorec ukáže, ako je znak postavený, a zastane na logu: DREVOTECH mriežka, obťah a výplň znaku; Rabský biely štvorec a voda, ktorá pretečie potrubím písmena R od príruby; Nekonečno & 1 Flow rovnica z manuálu (nekonečno + 1 + FLOW + koruna) a zlaté logo; MIKOLUX polovica znaku, ktorej kópia sa otočí o pol otáčky na druhú; aircomfort cesta znaku s kotviacimi bodmi a páčkami krivky. Názov sa potom napíše písmeno po písmene. Štvorce ostatných projektov sú orezy ich vlastných obrázkov: `stvorce_obrazky.py`.
 - Ďalšie identity: zoznam `identities` v `site.json`, obrázky `src/assets/media/id/<slug>-a.webp` (logo) a `-b.webp` (vzor), 960 × 540 px.
 - Logá z titulných strán logomanuálov (showreel, dlaždice `-a.webp`, úvodné obrázky identít) sú bez textu „LOGO MANUÁL“ pod logom a logo je v strede obrázka. Text sa odstraňuje vo vektorovom PDF, nie retušou.
-- Ďalšie projekty: všetky ostatné projekty podľa `order`, menšie štvorce (päť v rade, na tablete tri, na mobile dva). Pod názvom je `tag`.
+- Ďalšie projekty: všetky ostatné projekty podľa `order`, menšie štvorce (päť v rade, na tablete tri, na mobile dva). Pod názvom je `tag`. Keď ich počet vyplní rady po štyri a nie po päť (4, 8, 12, 16), sú štyri v rade a na mobile dva, aby v poslednom rade neostalo prázdne miesto.
 - Telefón sa ukáže v kontakte, keď sa doplní `phone` v `site.json`.
 - Formulár nič neposiela sám: poskladá text a otvorí e-mailový program návštevníka.
 
@@ -62,13 +62,21 @@ Web MASAKRA: statický web, ktorý sa skladá z jednoduchých textových súboro
 2. Uprav údaje a text v `index.md` (anglicky) a v `index.sk.md` (slovensky), pridaj fotky a doplň `src:` pri `cover` a v `gallery`.
 3. `order:` určuje poradie. `draft: true` = projekt sa na živom webe neukáže.
 
+## Skrytie hotového projektu
+Stránka, ktorá je hotová, ale na webe nemá byť, dostane do `index.md` riadok `hidden: true`. Živý web (`--prod`) ju potom nezostaví, nekopíruje jej obrázky a nedá ju do výpisu projektov, do „Ďalší projekt“ ani do sitemap. Priečinok projektu ostáva celý v `src/projects/`, náhľad bez `--prod` stránku zostaví ďalej. Späť sa vráti zmazaním toho riadku.
+
+- Stará adresa skrytej stránky (slovenská, anglická aj pôvodná `/sk/`) návštevníka presmeruje na výpis prác na domovskej stránke.
+- `moved: <slug>` pri skrytom projekte pošle starú adresu na stránku iného projektu, kam sa presunul výber jeho práce. Build sa zastaví, keď taká stránka na webe nie je.
+- Obrázky skrytého projektu, ktoré má ukázať iná stránka, treba skopírovať do jej priečinka (build berie obrázky stránky len z jej vlastného priečinka).
+- Od 30. 12. 2026 sú skryté: `rytmus`, `garnier-collective` (výber šiestich kusov je na stránke `loreal-group`, súbory `15-` až `20-garnier-collective-…`), `scorpion`, `funradio-30`, `sumilaska`, `helfest-2025`.
+
 ## Ukážka pre MMG Barbers
 Priečinok `src/mmg/` sa pri zostavení skopíruje bez zmeny na adresu `/mmg/`. Web naň nikde neodkazuje a nie je v sitemap. Keď ukážka splní účel, stačí priečinok zmazať.
 
 ## Lokálne
 ```
 npm ci
-node tools/build.js          # náhľad (aj koncepty)
+node tools/build.js          # náhľad (aj koncepty a skryté projekty)
 node tools/build.js --prod   # ako živý web
 ```
 Výsledok je v priečinku `dist/`.

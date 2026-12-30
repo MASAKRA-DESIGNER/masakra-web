@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // MASAKRA site generator.
 // Usage: node tools/build.js [--prod]
-//   --prod  leaves out projects marked `draft: true` (use for the live site)
+//   --prod  leaves out projects marked `draft: true` (not finished) or `hidden: true` (taken off the site); use for the live site
 // Output goes to ./dist. Every link is relative, so the folder works on any host and in any subfolder.
 // Two languages: Slovak at the root (primary), English under /en/.
 // UI texts live in src/texts.json; a project's Slovak version in src/projects/<slug>/index.sk.md.
@@ -78,6 +78,9 @@ function write(rel, html) {
 }
 
 // ---------- projects ----------
+// Pages taken off the live site (`hidden: true` in a project's index.md): slug → the project that now shows its work
+// (`moved: <slug>`), or '' when there is none. Their old addresses send the visitor on, see the end of the build.
+const HIDDEN = {};
 function loadProjects() {
   const dir = path.join(SRC, 'projects');
   const list = [];
@@ -85,7 +88,10 @@ function loadProjects() {
     const file = path.join(dir, slug, 'index.md');
     if (!fs.existsSync(file)) continue;
     const { data, content } = matter(fs.readFileSync(file, 'utf8'));
-    if (PROD && data.draft) continue;
+    // `draft` is a page that is not finished, `hidden` a finished one that is not shown for now. Neither goes to the live
+    // site; the files stay in src/, and a preview build (without --prod) still makes both.
+    if (PROD && data.hidden) HIDDEN[slug] = typeof data.moved === 'string' ? data.moved : '';
+    if (PROD && (data.draft || data.hidden)) continue;
     const p = { slug, ...data, body: content, i18n: {} };
     if (!p.thumb && fs.existsSync(path.join(dir, slug, 'thumb.webp'))) p.thumb = 'thumb.webp';
     // The project's square on the home page: stvorec.svg (a logo; when it carries timing, the page script plays it) or stvorec.webp.
@@ -385,7 +391,10 @@ ${square(p)}
   // The identities sit three in a row. When the count leaves one or two over, the first rows take two larger squares each.
   const wide = featured.length % 3 === 2 ? 2 : featured.length % 3 === 1 ? 4 : 0;
   const lead = featured.map((p, i) => item(p, 'h3', `${t(p.kicker || p.industry || '')}${p.agency ? `<span class="pj-credit">${t(`${L.with} ${p.agency}`)}</span>` : ''}`, i < wide ? 'w3' : '', i < wide ? i % 2 : (i - wide) % 3)).join('\n');
-  const rest = others.map((p, i) => item(p, 'h4', t(p.tag || p.category || ''), '', i % 5)).join('\n');
+  // The other projects sit five in a row. When their count fills rows of four and not rows of five (4, 8, 12, 16), they sit
+  // four in a row, so the last row is not left with an empty place.
+  const four = others.length % 5 !== 0 && others.length % 4 === 0;
+  const rest = others.map((p, i) => item(p, 'h4', t(p.tag || p.category || ''), '', i % (four ? 4 : 5))).join('\n');
 
   const ids = (site.identities || []).map((x, i) => `<li class="id" style="--i:${i}">
 <div class="flip" data-flip>
@@ -466,7 +475,7 @@ ${ids}
 </div>
 <div class="wrap sub">
 <div class="sub-head"><h3 class="h3">${hl(L.otherTitle)}</h3><p class="hint">${t(L.otherLead)}</p></div>
-<ul class="tiles sm">
+<ul class="tiles sm${four ? ' n4' : ''}">
 ${rest}
 </ul>
 </div>
@@ -651,6 +660,15 @@ write('404.html', notFound());
 const moved = { 'sk/index.html': 'index.html' };
 projects.forEach((p) => { moved[`sk/work/${p.slug}.html`] = `work/${p.slug}.html`; });
 for (const [from, to] of Object.entries(moved)) write(from, redirect(from, to));
+// 1b) Pages taken off the site (`hidden: true`): the address goes to the project named in `moved`, otherwise to the list
+// of work on the home page, so a link someone saved does not end on the 404 page.
+for (const [slug, to] of Object.entries(HIDDEN)) {
+  if (to && !projects.some((p) => p.slug === to)) throw new Error(`${slug}: moved to "${to}", which is not a page on the site`);
+  for (const pre of [...Object.values(LANGS), 'sk/']) {
+    const home = pre === 'sk/' ? '' : pre;
+    write(`${pre}work/${slug}.html`, redirect(`${pre}work/${slug}.html`, to ? `${home}work/${to}.html` : `${home}index.html#work`));
+  }
+}
 // 2) Old WordPress URLs (src/redirects.json): "old/path" → "new page" ('' = home).
 const legacy = JSON.parse(fs.readFileSync(path.join(SRC, 'redirects.json'), 'utf8'));
 for (const [from, to] of Object.entries(legacy)) {
@@ -666,5 +684,6 @@ write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${siteBase.url}/sitemap.x
 write('.nojekyll', '');
 if (fs.existsSync(path.join(SRC, 'CNAME'))) fs.copyFileSync(path.join(SRC, 'CNAME'), path.join(OUT, 'CNAME'));
 
-console.log(`Built ${projects.length} projects × ${Object.keys(LANGS).length} languages${PROD ? ' (production: drafts left out)' : ' (preview: drafts included)'} → dist/`);
+console.log(`Built ${projects.length} projects × ${Object.keys(LANGS).length} languages${PROD ? ' (production: drafts and hidden pages left out)' : ' (preview: drafts and hidden pages included)'} → dist/`);
+if (Object.keys(HIDDEN).length) console.log(`Hidden (the address sends the visitor on): ${Object.entries(HIDDEN).map(([slug, to]) => `${slug} → ${to || 'home'}`).join(', ')}`);
 if (missing.length) console.log(`No translation yet (English text shown): ${missing.join(', ')}`);

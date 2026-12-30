@@ -1,5 +1,7 @@
 ---
 title: Rytmus
+# Taken off the live site on 30 Dec 2026, when the site was narrowed to nine projects. Delete the line `hidden: true` to bring the page back.
+hidden: true
 order: 3
 category: Key visuals · Covers · Merch
 tag: Music · Key visuals
